@@ -4,8 +4,8 @@
 <body><a href="../">← Contact viewer</a> · <a href="../benchmark/">Dynamic benchmark</a> · <a href="../simulation/">Cloth simulation</a><h1>WebGPU validation</h1><p>Independent CPU oracle compared with real WGSL dispatches in baseline and quality modes, plus buffer-lifecycle and timing checks. These fixtures are separate from upstream Suite v3.</p>
 <button id="run">Run validation</button><p id="status" role="status" data-state="idle">Ready</p><ol id="cases"></ol><details open><summary>Full machine-readable result</summary><pre id="validation-json">No results yet.</pre></details>
 <script type="module">
-import {runValidation} from './validation.js?v=2.0.0-b';
-import {runKernelQualityChecks} from './kernel-quality.js?v=2.0.0-b';
+import {runValidation} from './validation.js?v=2.0.0-c';
+import {runKernelQualityChecks} from './kernel-quality.js?v=2.0.0-c';
 const button=document.querySelector('#run'),status=document.querySelector('#status'),output=document.querySelector('#validation-json');
 button.addEventListener('click',async()=>{
  button.disabled=true;status.dataset.state='running';status.textContent='Requesting WebGPU adapter…';document.querySelector('#cases').replaceChildren();let device;

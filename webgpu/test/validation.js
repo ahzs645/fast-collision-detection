@@ -1,6 +1,6 @@
-import { createDetector as constructDetector } from '../src/detector.js?v=2.0.0-b';
-import { createScene } from './scenes.js?v=2.0.0-b';
-import { oracleContacts, compareContacts } from './oracle.js?v=2.0.0-b';
+import { createDetector as constructDetector } from '../src/detector.js?v=2.0.0-c';
+import { createScene } from './scenes.js?v=2.0.0-c';
+import { oracleContacts, compareContacts } from './oracle.js?v=2.0.0-c';
 
 // These thresholds are fixed before running the GPU tests. This is a small
 // experimental-port suite, NOT the native upstream Suite v3 scoreboard.

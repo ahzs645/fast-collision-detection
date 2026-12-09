@@ -3,7 +3,7 @@
 // npx playwright install chromium
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { serve } from './serve.mjs?v=2.0.0-b';
+import { serve } from './serve.mjs?v=2.0.0-c';
 
 let chromium;
 try { ({ chromium } = await import('playwright')); }
@@ -27,6 +27,12 @@ try {
       result = JSON.parse(await page.locator(jsonSelector).textContent());
       result.environment = 'Headless Chromium CI; software adapter when SwiftShader is selected. Not a hardware performance benchmark.';
       result.pageErrors = errors;
+      if (name === 'simulation' && result.passed) {
+        await page.locator('#play-button').click();
+        await page.waitForFunction(() => Number(document.getElementById('step-count').textContent.replaceAll(',', '')) >= 120, null, { timeout: 180_000 });
+        await page.locator('#play-button').click();
+        result.visibleAnimationSteps = Number((await page.locator('#step-count').textContent()).replaceAll(',', ''));
+      }
     } catch (error) { result = { passed: false, error: error.message, pageErrors: errors }; }
     await writeFile(`${output}/${name}.json`, JSON.stringify(result, null, 2) + '\n');
     await page.screenshot({ path: `${output}/${name}.png`, fullPage: false });
@@ -34,9 +40,16 @@ try {
     if (!result.passed || errors.length) process.exitCode = 1;
     await page.close();
   }
-  await runPage('validation', 'test/?autorun=1', '#validation-json', '#status');
-  await runPage('dynamic-quick', 'benchmark/?autorun=1', '#benchmark-json', '#status', 480_000);
-  await runPage('simulation', 'simulation/?autorun=1', '#validation-json', '#validation-status', 240_000);
+  const nativeScene = process.env.FCD_NATIVE_SCENE;
+  if (nativeScene) {
+    const extended = process.env.FCD_EXTENDED === 'true';
+    const query = new URLSearchParams({ autorun: '1', profile: 'native', scene: nativeScene, extended: extended ? '1' : '0' });
+    await runPage(`dynamic-native-${nativeScene}${extended ? '-extended' : ''}`, `benchmark/?${query}`, '#benchmark-json', '#status', 1_500_000);
+  } else {
+    await runPage('validation', 'test/?autorun=1', '#validation-json', '#status');
+    await runPage('dynamic-quick', 'benchmark/?autorun=1', '#benchmark-json', '#status', 480_000);
+    await runPage('simulation', 'simulation/?autorun=1', '#validation-json', '#validation-status', 240_000);
+  }
 } finally {
   await browser?.close();
   await service.close();

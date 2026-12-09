@@ -1,0 +1,59 @@
+name: WebGPU original-size trajectories
+
+on:
+  push:
+    branches: [webgpu-browser]
+    paths:
+      - 'webgpu/src/**'
+      - 'webgpu/benchmark/benchmark.js'
+      - 'webgpu/benchmark/oracle-worker.js'
+      - 'webgpu/test/spatial-oracle.js'
+      - 'webgpu/test/upstream-scenes.js'
+      - 'webgpu/test/browser-runner.mjs'
+      - '.github/workflows/webgpu-native.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: webgpu-original-size-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native-trajectories:
+    name: ${{ matrix.scene }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        scene: [shear-8k, impact-8k, fold-8k, rotated-8k, shear-32k, fold-32k, twist-8k, flick-8k, coarse-crossing, unstructured-fold, irregular-sleeve, coarse-on-fine]
+        include:
+          - scene: flick-8k
+            extended: true
+    defaults:
+      run:
+        working-directory: webgpu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install pinned browser harness
+        run: npm install --no-save --ignore-scripts playwright@1.62.1
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Compare baseline and quality on the original mesh
+        env:
+          FCD_NATIVE_SCENE: ${{ matrix.scene }}
+          FCD_EXTENDED: ${{ matrix.extended || 'false' }}
+        run: npm run test:browser
+      - name: Preserve every measured result, including failures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-${{ matrix.scene }}
+          path: webgpu/test-output/
+          if-no-files-found: error

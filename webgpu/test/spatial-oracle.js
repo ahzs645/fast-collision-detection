@@ -5,7 +5,7 @@
  * Sampling selects queries only: every eligible target for a selected query is
  * considered, with no candidate cap. Unselected queries make no recall claim.
  */
-import { buildEdges, pointTriangleDistanceSq, segmentSegmentDistanceSq, compareContacts } from './oracle.js?v=2.0.0-b';
+import { buildEdges, pointTriangleDistanceSq, segmentSegmentDistanceSq, compareContacts } from './oracle.js?v=2.0.0-c';
 
 export function sampleQueryIds(population, limit = 256, seed = 0x91e10da5) {
   if (!Number.isInteger(population) || population < 0 || !Number.isInteger(limit) || limit < 0) throw new RangeError('Population and sample limit must be nonnegative integers');
@@ -13,7 +13,11 @@ export function sampleQueryIds(population, limit = 256, seed = 0x91e10da5) {
   let state = seed >>> 0;
   for (let i = 0; i < count; i++) {
     state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
-    result[i] = Math.floor((i + state / 0x100000000) * population / count);
+    // Partition integer IDs first. Flooring a sample from continuous strata can
+    // map both sides of a fractional boundary to the same integer query ID.
+    const start = Math.floor(i * population / count);
+    const end = Math.floor((i + 1) * population / count);
+    result[i] = start + Math.floor((state / 0x100000000) * (end - start));
   }
   return result;
 }

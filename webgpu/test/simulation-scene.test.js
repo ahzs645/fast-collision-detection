@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createClothScene,createGPUSimulation,validateSimulationInput } from '../simulation/simulation.js?v=2.0.0-b';
+import { createClothScene,createGPUSimulation,validateSimulationInput } from '../simulation/simulation.js?v=2.0.0-c';
 
 test('static obstacle winding points outward and floor faces point upward',()=>{
   const scene=createClothScene(5),p=scene.mesh.positions,faces=scene.mesh.faces;

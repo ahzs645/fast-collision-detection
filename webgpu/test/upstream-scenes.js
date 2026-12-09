@@ -1,5 +1,5 @@
 /** Suite v3 geometry and motion port; source and numerical limits below. */
-import { buildEdges } from './oracle.js?v=2.0.0-b';
+import { buildEdges } from './oracle.js?v=2.0.0-c';
 
 export const UPSTREAM_SOURCE = Object.freeze({
   repository: 'https://github.com/LuckyIYI/fast-collision-detection',

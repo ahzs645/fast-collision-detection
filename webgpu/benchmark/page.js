@@ -1,5 +1,5 @@
-import { runUpstreamBenchmark } from './benchmark.js?v=2.0.0-b';
-import { UPSTREAM_SCENES } from '../test/upstream-scenes.js?v=2.0.0-b';
+import { runUpstreamBenchmark } from './benchmark.js?v=2.0.0-c';
+import { UPSTREAM_SCENES } from '../test/upstream-scenes.js?v=2.0.0-c';
 
 const $ = id => document.getElementById(id);
 const status = $('status'), run = $('run'), stop = $('stop'), results = $('results'), output = $('benchmark-json');

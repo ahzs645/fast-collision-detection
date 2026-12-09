@@ -1,7 +1,7 @@
-import { createDetector } from '../src/detector.js?v=2.0.0-b';
-import { packPositions } from '../src/topology.js?v=2.0.0-b';
-import { UPSTREAM_SCENES, UPSTREAM_SOURCE, createUpstreamScene, upstreamEvaluationFrames } from '../test/upstream-scenes.js?v=2.0.0-b';
-import { sampleQueryIds } from '../test/spatial-oracle.js?v=2.0.0-b';
+import { createDetector } from '../src/detector.js?v=2.0.0-c';
+import { packPositions } from '../src/topology.js?v=2.0.0-c';
+import { UPSTREAM_SCENES, UPSTREAM_SOURCE, createUpstreamScene, upstreamEvaluationFrames } from '../test/upstream-scenes.js?v=2.0.0-c';
+import { sampleQueryIds } from '../test/spatial-oracle.js?v=2.0.0-c';
 
 export const BENCHMARK_POLICY = Object.freeze({
   suite: 'webgpu-upstream-trajectories-v1',
@@ -15,7 +15,7 @@ export const BENCHMARK_POLICY = Object.freeze({
 });
 
 function makeOracleWorker() {
-  const worker = new Worker(new URL('./oracle-worker.js?v=2.0.0-b', import.meta.url), { type: 'module' });
+  const worker = new Worker(new URL('./oracle-worker.js?v=2.0.0-c', import.meta.url), { type: 'module' });
   const pending = new Map();
   let nextId = 0;
   worker.addEventListener('message', event => {

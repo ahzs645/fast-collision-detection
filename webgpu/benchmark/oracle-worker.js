@@ -1,4 +1,4 @@
-import { spatialOracleContacts, compareSpatialContacts } from '../test/spatial-oracle.js?v=2.0.0-b';
+import { spatialOracleContacts, compareSpatialContacts } from '../test/spatial-oracle.js?v=2.0.0-c';
 
 let mesh, options;
 self.addEventListener('message', event => {

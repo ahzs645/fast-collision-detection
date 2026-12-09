@@ -1,5 +1,5 @@
 // GPU-resident integration example. SPDX-License-Identifier: MIT
-import { createDetector } from '../src/detector.js?v=2.0.0-b';
+import { createDetector } from '../src/detector.js?v=2.0.0-c';
 
 let sourcePromise;
 const pipelinesByDevice=new WeakMap();
@@ -35,7 +35,7 @@ export function createClothScene(size=21) {
 
 async function computePipelines(device) {
   if(!pipelinesByDevice.has(device))pipelinesByDevice.set(device,(async()=>{
-    sourcePromise??=fetch(new URL('./solver.wgsl?v=2.0.0-b',import.meta.url)).then(r=>{if(!r.ok)throw new Error('Could not load the simulation shader');return r.text();});
+    sourcePromise??=fetch(new URL('./solver.wgsl?v=2.0.0-c',import.meta.url)).then(r=>{if(!r.ok)throw new Error('Could not load the simulation shader');return r.text();});
     const module=device.createShaderModule({label:'Cloth integration and static contact response',code:await sourcePromise});
     const info=await module.getCompilationInfo(),errors=info.messages.filter(m=>m.type==='error');
     if(errors.length)throw new Error(errors.map(m=>`Simulation WGSL ${m.lineNum}:${m.linePos}: ${m.message}`).join('\n'));

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createScene, SCENE_NAMES } from './scenes.js?v=2.0.0-b';
-import { oracleContacts } from './oracle.js?v=2.0.0-b';
-import { UPSTREAM_SCENES, createUpstreamScene, upstreamEvaluationFrames } from './upstream-scenes.js?v=2.0.0-b';
-import { sampleQueryIds, spatialOracleContacts, compareSpatialContacts } from './spatial-oracle.js?v=2.0.0-b';
+import { createScene, SCENE_NAMES } from './scenes.js?v=2.0.0-c';
+import { oracleContacts } from './oracle.js?v=2.0.0-c';
+import { UPSTREAM_SCENES, createUpstreamScene, upstreamEvaluationFrames } from './upstream-scenes.js?v=2.0.0-c';
+import { sampleQueryIds, spatialOracleContacts, compareSpatialContacts } from './spatial-oracle.js?v=2.0.0-c';
 
 test('all twelve upstream scenes retain original native dimensions and finite trajectories', () => {
   assert.equal(UPSTREAM_SCENES.length, 12);
@@ -88,4 +88,35 @@ test('zero expected sampled contacts are marked as no accuracy evidence', () => 
   const expected = spatialOracleContacts(scene.mesh);
   const result = compareSpatialContacts({ vtPairs: new Uint32Array(), eePairs: new Uint32Array() }, expected);
   assert.equal(result.valid, true); assert.equal(result.hasVtAccuracyEvidence, false); assert.equal(result.hasEeAccuracyEvidence, false);
+});
+
+test('integer query strata never duplicate IDs near the sampling budget', () => {
+  for (let population = 0; population <= 513; population++) {
+    for (const seed of [0x5eedc011, 0x5eedc011 ^ 0xe11e]) {
+      const selected = sampleQueryIds(population, 256, seed);
+      assert.equal(selected.length, Math.min(population, 256));
+      assert.equal(new Set(selected).size, selected.length, `population=${population}, seed=${seed}`);
+      for (let i = 0; i < selected.length; i++) {
+        assert.ok(selected[i] < population);
+        if (i) assert.ok(selected[i] > selected[i - 1]);
+      }
+    }
+  }
+});
+
+test('all native and quick workload query populations produce unique samples for benchmark seeds', () => {
+  const seeds = [0x5eedc011, 0x5eedc011 ^ 0xe11e];
+  for (const descriptor of UPSTREAM_SCENES) for (const scale of [1, 0.25]) {
+    const scene = createUpstreamScene(descriptor.id, { scale });
+    for (const population of [scene.metadata.vertexCount, scene.metadata.edgeCount]) {
+      for (const budget of [64, 128, 256, 1024]) for (const seed of seeds) {
+        const selected = sampleQueryIds(population, budget, seed);
+        const context = `${descriptor.id} scale=${scale} population=${population} budget=${budget} seed=${seed}`;
+        assert.equal(selected.length, Math.min(population, budget), context);
+        assert.equal(new Set(selected).size, selected.length, context);
+        assert.ok(selected.every(id => id < population), context);
+        assert.deepEqual(selected, sampleQueryIds(population, budget, seed), context);
+      }
+    }
+  }
 });

@@ -3,7 +3,7 @@
  * Copyright (c) 2026 FastCollision contributors. MIT; see ../../LICENSE.
  * Independent WGSL adaptation of upstream ST-kNN, with an additional edge hash.
  */
-import { buildTopology, packPositions, INVALID_ID } from './topology.js?v=2.0.0-b';
+import { buildTopology, packPositions, INVALID_ID } from './topology.js?v=2.0.0-c';
 
 const WORKGROUP_QUERY = 64;
 const WORKGROUP_BUILD = 128;

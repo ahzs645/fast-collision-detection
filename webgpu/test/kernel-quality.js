@@ -1,6 +1,6 @@
 /** Browser regressions for the quality backend. Uses the independent oracle. */
-import { createDetector } from '../src/detector.js?v=2.0.0-b';
-import { compareContacts, oracleContacts } from './oracle.js?v=2.0.0-b';
+import { createDetector } from '../src/detector.js?v=2.0.0-c';
+import { compareContacts, oracleContacts } from './oracle.js?v=2.0.0-c';
 
 function layers(gap) {
   return {

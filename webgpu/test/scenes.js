@@ -1,4 +1,4 @@
-import { buildEdges } from './oracle.js?v=2.0.0-b';
+import { buildEdges } from './oracle.js?v=2.0.0-c';
 
 /** Small deterministic fixtures; these are not the upstream Suite v3 dataset. */
 export const SCENE_NAMES = ['parallel-layers', 'folding-sheet', 'crossing-edges', 'degenerate', 'irregular', 'translated', 'empty'];
