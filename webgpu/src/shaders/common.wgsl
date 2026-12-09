@@ -240,13 +240,13 @@ fn reverseFaces(vertex: u32, result: Top4) {
     let ids = faceVertices(face);
     let local = adjacent(vertex, ids.x) || adjacent(vertex, ids.y) || adjacent(vertex, ids.z);
     for (var corner = 0u; corner < 3u; corner++) {
-      let target = ids[corner];
+      let recipient = ids[corner];
       let source = select(face0, face1, ((corner + k + params.step) & 1u) != 0u);
       if (!local) {
         // Keep three slots for opposite-surface proposals and one for a crease.
-        propose(target, (baseSlot + corner + k) % 3u, source);
-      } else if (target != vertex && !adjacent(vertex, target)) {
-        propose(target, 3u, source);
+        propose(recipient, (baseSlot + corner + k) % 3u, source);
+      } else if (recipient != vertex && !adjacent(vertex, recipient)) {
+        propose(recipient, 3u, source);
       }
     }
   }

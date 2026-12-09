@@ -1,5 +1,5 @@
 // GPU-resident integration example. SPDX-License-Identifier: MIT
-import { createDetector } from '../src/detector.js?v=2.0.0-a';
+import { createDetector } from '../src/detector.js?v=2.0.0-b';
 
 let sourcePromise;
 const pipelinesByDevice=new WeakMap();
@@ -35,7 +35,7 @@ export function createClothScene(size=21) {
 
 async function computePipelines(device) {
   if(!pipelinesByDevice.has(device))pipelinesByDevice.set(device,(async()=>{
-    sourcePromise??=fetch(new URL('./solver.wgsl?v=2.0.0-a',import.meta.url)).then(r=>{if(!r.ok)throw new Error('Could not load the simulation shader');return r.text();});
+    sourcePromise??=fetch(new URL('./solver.wgsl?v=2.0.0-b',import.meta.url)).then(r=>{if(!r.ok)throw new Error('Could not load the simulation shader');return r.text();});
     const module=device.createShaderModule({label:'Cloth integration and static contact response',code:await sourcePromise});
     const info=await module.getCompilationInfo(),errors=info.messages.filter(m=>m.type==='error');
     if(errors.length)throw new Error(errors.map(m=>`Simulation WGSL ${m.lineNum}:${m.linePos}: ${m.message}`).join('\n'));
@@ -52,21 +52,57 @@ async function computePipelines(device) {
   return pipelinesByDevice.get(device);
 }
 
-/** The fixed-topology example responds to VT contacts against outward-wound static triangles only. */
-export async function createGPUSimulation(device,scene=createClothScene(),options={}) {
+/** Validate and normalize all host inputs before any GPU resources are allocated. */
+export function validateSimulationInput(scene,options={}) {
+  const scalar=(value,name,min=-Infinity,max=Infinity,positive=false)=>{const v=Math.fround(value);if(!Number.isFinite(value)||!Number.isFinite(v)||v<min||v>max||(positive&&v<=0))throw new RangeError(`${name} is outside its finite f32 range`);return v;};
+  const positive=(value,name)=>{const v=scalar(value,name,0,Infinity,true),square=Math.fround(v*v);if(!Number.isFinite(square)||square===0)throw new RangeError(`${name} must have a finite, positive f32 square`);return v;};
   const iterations=options.iterations??16;
   if(!Number.isInteger(iterations)||iterations<0||iterations>64||iterations%2)throw new RangeError('Use an even constraint iteration count from 0 to 64');
-  const dt=options.dt??1/120,separation=options.separation??.025,radius=options.radius??separation*2;
-  for(const [key,value] of Object.entries({dt,separation,radius}))if(!Number.isFinite(value)||value<=0)throw new RangeError(`${key} must be positive`);
-  const vertexCount=scene.mesh.positions.length/3,clothCount=scene.clothVertexCount;
-  if(scene.weights.length!==vertexCount)throw new Error('Every vertex needs an inverse mass');
-  const detector=await createDetector(device,scene.mesh,{radius,localCreaseRadius:0,mode:options.detectorMode??'quality'});
+  const dt=positive(options.dt??1/120,'dt'),separation=positive(options.separation??.025,'separation'),radius=positive(options.radius??separation*2,'radius');
+  if(radius<separation)throw new RangeError('radius must be at least the contact separation');
+  const gravity=scalar(options.gravity??-2.5,'gravity'),damping=scalar(options.damping??.995,'damping',0,1),omega=scalar(options.omega??.85,'omega',0,1),maxSpeed=scalar(options.maxSpeed??3,'maxSpeed',0);
+  if(!Number.isFinite(Math.fround(gravity*dt*dt))||!Number.isFinite(Math.fround(maxSpeed*dt)))throw new RangeError('Time-step motion must remain finite in f32');
+  if(!scene?.mesh?.positions||scene.mesh.positions.length%3||!scene.mesh.faces||scene.mesh.faces.length%3)throw new TypeError('Mesh positions and faces must contain complete triples');
+  const positions=Float32Array.from(scene.mesh.positions,v=>scalar(v,'position')),vertexCount=positions.length/3,clothCount=scene.clothVertexCount;
+  if(!Number.isInteger(clothCount)||clothCount<0||clothCount>vertexCount)throw new RangeError('clothVertexCount must be within the mesh');
+  if(!scene.weights||scene.weights.length!==vertexCount)throw new RangeError('Every vertex needs an inverse mass');
+  const weights=Float32Array.from(scene.weights,v=>{const w=scalar(v,'inverse mass',0);if(v>0&&w===0)throw new RangeError('Positive inverse mass underflows f32');return w;});
+  for(let v=clothCount;v<vertexCount;v++)if(weights[v]!==0)throw new RangeError('Vertices outside the cloth range must be static');
+  const faces=Uint32Array.from(scene.mesh.faces,id=>{if(!Number.isInteger(id)||id<0||id>=vertexCount)throw new RangeError('Face index outside the mesh');return id;});
+  if(!Number.isInteger(scene.obstacleFaceStart)||scene.obstacleFaceStart<0||scene.obstacleFaceStart>faces.length/3)throw new RangeError('obstacleFaceStart must be within the triangle range');
+  for(let i=scene.obstacleFaceStart*3;i<faces.length;i++)if(weights[faces[i]]!==0)throw new RangeError('Obstacle faces must contain only static vertices');
+  if(!Array.isArray(scene.constraints))throw new TypeError('Distance constraints must be an array');
+  const adjacency=Array.from({length:clothCount},()=>[]),pairs=new Set();
+  const constraints=scene.constraints.map(constraint=>{
+    if(!constraint||constraint.length!==3)throw new RangeError('A constraint needs two vertex indices and a rest length');
+    const [a,b,value]=constraint;
+    if(!Number.isInteger(a)||!Number.isInteger(b)||a<0||b<0||a>=clothCount||b>=clothCount||a===b)throw new RangeError('Constraint endpoints must be distinct cloth vertices');
+    const rest=positive(value,'constraint rest length'),key=a<b?`${a}:${b}`:`${b}:${a}`;
+    if(pairs.has(key))throw new RangeError('Duplicate distance constraint');pairs.add(key);
+    if(!Number.isFinite(Math.fround(weights[a]+weights[b])))throw new RangeError('Combined inverse masses overflow f32');
+    adjacency[a].push([b,rest]);adjacency[b].push([a,rest]);return [a,b,rest];
+  });
+  return {scene:{...scene,mesh:{...scene.mesh,positions,faces},weights,constraints},adjacency,vertexCount,clothCount,iterations,dt,separation,radius,gravity,damping,omega,maxSpeed};
+}
+
+/**
+ * Fixed-topology VT response against outward-wound static triangles only.
+ * Submit previously encoded work before reset(), setResponse(), or destroy().
+ * Parameter/position writes cannot be interleaved with an unsubmitted encoder.
+ */
+export async function createGPUSimulation(device,scene=createClothScene(),options={}) {
+  const prepared=validateSimulationInput(scene,options);
+  const {adjacency,vertexCount,clothCount,iterations,dt,separation,radius,gravity,damping,omega,maxSpeed}=prepared;
+  scene=prepared.scene;
+  const owned=[];let detector;
+  try {
   const {layout,pipelines}=await computePipelines(device);
-  const owned=[];
+  detector=await createDetector(device,scene.mesh,{radius,localCreaseRadius:0,mode:options.detectorMode??'quality'});
   const make=(label,size,usage,initial)=>{
     const buffer=device.createBuffer({label,size:Math.max(16,size),usage,mappedAtCreation:Boolean(initial)});
+    owned.push(buffer);
     if(initial){new Uint8Array(buffer.getMappedRange()).set(new Uint8Array(initial.buffer,initial.byteOffset,initial.byteLength));buffer.unmap();}
-    owned.push(buffer);return buffer;
+    return buffer;
   };
   const initial=new Float32Array(vertexCount*4);
   for(let v=0;v<vertexCount;v++){initial.set(scene.mesh.positions.subarray(v*3,v*3+3),v*4);initial[v*4+3]=scene.weights[v];}
@@ -74,8 +110,6 @@ export async function createGPUSimulation(device,scene=createClothScene(),option
   const positions=make('Simulation positions used directly by the renderer',initial.byteLength,usage,initial);
   const scratch=make('Jacobi scratch positions',initial.byteLength,usage,initial);
   const previous=make('Verlet previous positions',initial.byteLength,usage,initial);
-  const adjacency=Array.from({length:clothCount},()=>[]);
-  for(const [a,b,rest]of scene.constraints){if(a>=clothCount||b>=clothCount||!Number.isFinite(rest)||rest<=0)throw new Error('Invalid distance constraint');adjacency[a].push([b,rest]);adjacency[b].push([a,rest]);}
   const rowStride=1+Math.max(0,...adjacency.map(a=>a.length))*2,constraintOffset=scene.mesh.faces.length;
   const packed=new Uint32Array(Math.max(1,constraintOffset+clothCount*rowStride)),floats=new Float32Array(packed.buffer);
   packed.set(scene.mesh.faces);
@@ -84,9 +118,9 @@ export async function createGPUSimulation(device,scene=createClothScene(),option
   const contactRows=make('Per-vertex static VT contacts',Math.max(1,clothCount)*20,GPUBufferUsage.STORAGE);
   const data=new ArrayBuffer(64),u=new Uint32Array(data),f=new Float32Array(data);
   u.set([vertexCount,clothCount,scene.obstacleFaceStart,detector.config.maxVtPairs]);
-  f.set([dt,options.gravity??-2.5,options.damping??.995,separation],4);
+  f.set([dt,gravity,damping,separation],4);
   u.set([options.response===false?0:1,rowStride,0,constraintOffset],8);
-  f[12]=options.omega??.85;f[13]=options.maxSpeed??3;
+  f[12]=omega;f[13]=maxSpeed;
   const params=make('Simulation parameters',64,GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST,new Uint8Array(data));
   const bindings=(input,output)=>device.createBindGroup({layout,entries:[
     {binding:0,resource:{buffer:params}},{binding:1,resource:{buffer:input}},{binding:2,resource:{buffer:output}},
@@ -124,10 +158,13 @@ export async function createGPUSimulation(device,scene=createClothScene(),option
   }
   return {scene,detector,positionsBuffer:positions,vertexCount,clothCount,iterations,dt,separation,radius,encode,readState,
     get stepCount(){return stepCount;},get response(){return response;},
-    setResponse(enabled){response=Boolean(enabled);device.queue.writeBuffer(params,32,new Uint32Array([response?1:0]));},
-    reset(){for(const buffer of [positions,scratch,previous])device.queue.writeBuffer(buffer,0,initial);detector.reset();stepCount=0;},
+    setResponse(enabled){if(destroyed)throw new Error('Simulation was destroyed');response=Boolean(enabled);device.queue.writeBuffer(params,32,new Uint32Array([response?1:0]));},
+    reset(){if(destroyed)throw new Error('Simulation was destroyed');for(const buffer of [positions,scratch,previous])device.queue.writeBuffer(buffer,0,initial);detector.reset();stepCount=0;},
     destroy(){if(destroyed)return;destroyed=true;detector.destroy();for(const buffer of owned)buffer.destroy();},
   };
+  } catch(error) {
+    detector?.destroy();for(const buffer of owned)buffer.destroy();throw error;
+  }
 }
 
 function diagnostic(scene,state){

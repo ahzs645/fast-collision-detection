@@ -1,7 +1,7 @@
-import { createDetector } from '../src/detector.js?v=2.0.0-a';
-import { packPositions } from '../src/topology.js?v=2.0.0-a';
-import { UPSTREAM_SCENES, UPSTREAM_SOURCE, createUpstreamScene, upstreamEvaluationFrames } from '../test/upstream-scenes.js?v=2.0.0-a';
-import { sampleQueryIds } from '../test/spatial-oracle.js?v=2.0.0-a';
+import { createDetector } from '../src/detector.js?v=2.0.0-b';
+import { packPositions } from '../src/topology.js?v=2.0.0-b';
+import { UPSTREAM_SCENES, UPSTREAM_SOURCE, createUpstreamScene, upstreamEvaluationFrames } from '../test/upstream-scenes.js?v=2.0.0-b';
+import { sampleQueryIds } from '../test/spatial-oracle.js?v=2.0.0-b';
 
 export const BENCHMARK_POLICY = Object.freeze({
   suite: 'webgpu-upstream-trajectories-v1',
@@ -15,7 +15,7 @@ export const BENCHMARK_POLICY = Object.freeze({
 });
 
 function makeOracleWorker() {
-  const worker = new Worker(new URL('./oracle-worker.js?v=2.0.0-a', import.meta.url), { type: 'module' });
+  const worker = new Worker(new URL('./oracle-worker.js?v=2.0.0-b', import.meta.url), { type: 'module' });
   const pending = new Map();
   let nextId = 0;
   worker.addEventListener('message', event => {
@@ -57,11 +57,12 @@ function summarizeRun(mode, frames, detectorConfig) {
   const eeEvidence = frames.filter(f => f.ee.expectedCount > 0);
   const minimumVtRecall = vtEvidence.length ? Math.min(...vtEvidence.map(f => f.vt.topKRecall)) : null;
   const minimumEeRecall = eeEvidence.length ? Math.min(...eeEvidence.map(f => f.ee.topKRecall)) : null;
-  const valid = frames.every(f => f.valid && f.vtOverflow === 0 && f.eeOverflow === 0);
-  const targetMet = valid && (minimumVtRecall === null || minimumVtRecall + 1e-9 >= BENCHMARK_POLICY.minimumSampledTop4Recall)
+  const valid = frames.length > 0 && frames.every(f => f.valid && f.vtOverflow === 0 && f.eeOverflow === 0);
+  const hasAccuracyEvidence = vtEvidence.length + eeEvidence.length > 0;
+  const targetMet = hasAccuracyEvidence && valid && (minimumVtRecall === null || minimumVtRecall + 1e-9 >= BENCHMARK_POLICY.minimumSampledTop4Recall)
     && (minimumEeRecall === null || minimumEeRecall + 1e-9 >= BENCHMARK_POLICY.minimumSampledTop4Recall);
   return {
-    mode, detectorConfig, valid, targetMet, minimumVtRecall, minimumEeRecall,
+    mode, detectorConfig, valid, targetMet, hasAccuracyEvidence, inconclusive: !hasAccuracyEvidence, minimumVtRecall, minimumEeRecall,
     vtEvidenceFrames: vtEvidence.length, eeEvidenceFrames: eeEvidence.length,
     gpuMs: distribution(frames.map(f => f.gpuMs)),
     submissionAndReadbackMs: distribution(frames.map(f => f.submissionAndReadbackMs)),
@@ -76,6 +77,7 @@ export async function runUpstreamBenchmark(device, {
   adapterInfo = {}, onProgress = () => {}, signal,
 } = {}) {
   if (!['quick', 'native'].includes(profile)) throw new RangeError('Unknown benchmark profile');
+  if (!sceneIds.length || new Set(sceneIds).size !== sceneIds.length || sceneIds.some(id => !UPSTREAM_SCENES.some(scene => scene.id === id))) throw new RangeError('Select unique, known scene IDs; at least one scene is required');
   if (!Number.isInteger(queryBudget) || queryBudget < 1 || queryBudget > 4096) throw new RangeError('Query budget must be between 1 and 4096');
   if (!modes.length || modes.some(mode => !['baseline', 'quality'].includes(mode))) throw new RangeError('Unsupported detector mode');
   const resolutionScale = profile === 'native' ? 1 : 0.25;
@@ -119,6 +121,8 @@ export async function runUpstreamBenchmark(device, {
         for (let step = 0; step <= finalStep; step++) {
           if (signal?.aborted) { aborted = true; break; }
           const positions = scene.positionsAt(step), outputs = [], observations = {};
+          // Drain preceding unmeasured trajectory steps outside the wall timer.
+          if (evaluated.has(step)) await device.queue.onSubmittedWorkDone();
           // Alternate order to avoid always measuring one mode second.
           const orderedModes = step & 1 ? [...modes].reverse() : modes;
           for (const mode of orderedModes) {
@@ -171,7 +175,7 @@ export async function runUpstreamBenchmark(device, {
         cases.push(item); await onProgress({ stage: 'case', item, sceneIndex: cases.length, sceneCount: sceneIds.length });
       } catch (error) {
         if (scopeActive) { try { await device.popErrorScope(); } catch { /* device lost */ } }
-        const item = { id, name: scene.name, metadata: scene.metadata, passed: false, completed: false, error: error.message || String(error), partialFrames: frameRecords };
+        const item = { id, name: scene.name, metadata: scene.metadata, querySelection, evaluationSteps, passed: false, completed: false, error: error.message || String(error), partialFrames: frameRecords };
         cases.push(item); await onProgress({ stage: 'case', item, sceneIndex: cases.length, sceneCount: sceneIds.length });
       } finally {
         oracle?.close();

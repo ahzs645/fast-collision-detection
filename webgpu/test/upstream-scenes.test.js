@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createScene, SCENE_NAMES } from './scenes.js?v=2.0.0-a';
-import { oracleContacts } from './oracle.js?v=2.0.0-a';
-import { UPSTREAM_SCENES, createUpstreamScene, upstreamEvaluationFrames } from './upstream-scenes.js?v=2.0.0-a';
-import { sampleQueryIds, spatialOracleContacts, compareSpatialContacts } from './spatial-oracle.js?v=2.0.0-a';
+import { createScene, SCENE_NAMES } from './scenes.js?v=2.0.0-b';
+import { oracleContacts } from './oracle.js?v=2.0.0-b';
+import { UPSTREAM_SCENES, createUpstreamScene, upstreamEvaluationFrames } from './upstream-scenes.js?v=2.0.0-b';
+import { sampleQueryIds, spatialOracleContacts, compareSpatialContacts } from './spatial-oracle.js?v=2.0.0-b';
 
 test('all twelve upstream scenes retain original native dimensions and finite trajectories', () => {
   assert.equal(UPSTREAM_SCENES.length, 12);

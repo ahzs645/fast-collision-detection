@@ -1,5 +1,5 @@
-import { runUpstreamBenchmark } from './benchmark.js?v=2.0.0-a';
-import { UPSTREAM_SCENES } from '../test/upstream-scenes.js?v=2.0.0-a';
+import { runUpstreamBenchmark } from './benchmark.js?v=2.0.0-b';
+import { UPSTREAM_SCENES } from '../test/upstream-scenes.js?v=2.0.0-b';
 
 const $ = id => document.getElementById(id);
 const status = $('status'), run = $('run'), stop = $('stop'), results = $('results'), output = $('benchmark-json');
@@ -16,7 +16,7 @@ function addCase(item) {
   for (const measurement of item.runs) {
     const row = document.createElement('tr'); row.className = measurement.mode;
     const name = document.createElement('td'); name.textContent = item.name; const mode = document.createElement('small'); mode.textContent = measurement.mode === 'quality' ? 'Quality mode' : 'First browser backend'; name.append(mode); row.append(name);
-    const values = [item.metadata.vertexCount.toLocaleString(), percent(measurement.minimumVtRecall), percent(measurement.minimumEeRecall), ms(measurement.gpuMs?.median), ms(measurement.submissionAndReadbackMs?.median), measurement.targetMet ? 'Target met' : 'Below target'];
+    const values = [item.metadata.vertexCount.toLocaleString(), percent(measurement.minimumVtRecall), percent(measurement.minimumEeRecall), ms(measurement.gpuMs?.median), ms(measurement.submissionAndReadbackMs?.median), item.aborted ? 'Stopped / incomplete' : measurement.inconclusive ? 'No accuracy evidence' : measurement.targetMet ? 'Target met' : 'Below target'];
     for (let i = 0; i < values.length; i++) { const td = document.createElement('td'); td.textContent = values[i]; if (i === values.length - 1) td.className = measurement.targetMet ? 'pass' : 'fail'; row.append(td); }
     results.append(row);
   }

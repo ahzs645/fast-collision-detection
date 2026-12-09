@@ -5,7 +5,7 @@
  * Sampling selects queries only: every eligible target for a selected query is
  * considered, with no candidate cap. Unselected queries make no recall claim.
  */
-import { buildEdges, pointTriangleDistanceSq, segmentSegmentDistanceSq, compareContacts } from './oracle.js?v=2.0.0-a';
+import { buildEdges, pointTriangleDistanceSq, segmentSegmentDistanceSq, compareContacts } from './oracle.js?v=2.0.0-b';
 
 export function sampleQueryIds(population, limit = 256, seed = 0x91e10da5) {
   if (!Number.isInteger(population) || population < 0 || !Number.isInteger(limit) || limit < 0) throw new RangeError('Population and sample limit must be nonnegative integers');

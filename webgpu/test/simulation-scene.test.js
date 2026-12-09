@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createClothScene } from '../simulation/simulation.js?v=2.0.0-a';
+import { createClothScene,createGPUSimulation,validateSimulationInput } from '../simulation/simulation.js?v=2.0.0-b';
 
 test('static obstacle winding points outward and floor faces point upward',()=>{
   const scene=createClothScene(5),p=scene.mesh.positions,faces=scene.mesh.faces;
@@ -17,4 +17,16 @@ test('cloth constraints connect distinct cloth vertices with measured positive r
   const scene=createClothScene(9),seen=new Set(),p=scene.mesh.positions;
   for(const [a,b,rest]of scene.constraints){assert.ok(a<scene.clothVertexCount&&b<scene.clothVertexCount&&a!==b);const key=[a,b].sort((x,y)=>x-y).join(':');assert.ok(!seen.has(key));seen.add(key);const distance=Math.hypot(...[0,1,2].map(k=>p[a*3+k]-p[b*3+k]));assert.ok(Math.abs(distance-rest)<1e-7);}
   assert.deepEqual(Array.from(scene.weights.subarray(0,scene.clothVertexCount)).flatMap((w,i)=>w===0?[i]:[]),[0,8]);
+});
+
+test('simulation rejects non-finite and underflowing f32 options before accessing a GPU device',async()=>{
+  const scene=createClothScene(3),device=new Proxy({},{get(){throw new Error('GPU device must not be accessed for invalid input');}});
+  for(const options of[{gravity:NaN},{gravity:1e40},{damping:Infinity},{damping:-.1},{damping:1.1},{omega:NaN},{omega:1.1},{maxSpeed:-1},{maxSpeed:1e40},{dt:1e-50},{radius:1e-30},{separation:1e40}])await assert.rejects(createGPUSimulation(device,scene,options),RangeError);
+  const normalized=validateSimulationInput(scene,{damping:0,maxSpeed:0});assert.equal(normalized.damping,0);assert.equal(normalized.maxSpeed,0);
+});
+
+test('simulation rejects bad masses and dynamic obstacle declarations before allocation',()=>{
+  for(const mass of[-1,NaN,Infinity,1e40]){const scene=createClothScene(3);scene.weights=Array.from(scene.weights);scene.weights[1]=mass;assert.throws(()=>validateSimulationInput(scene),RangeError);}
+  const scene=createClothScene(3);scene.weights[scene.clothVertexCount]=1;assert.throws(()=>validateSimulationInput(scene),/static/);
+  const badConstraint=createClothScene(3);badConstraint.constraints.push([-1,2,.2]);assert.throws(()=>validateSimulationInput(badConstraint),/endpoints/);
 });

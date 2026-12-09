@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildEdges, oracleContacts, compareContacts, pointSegmentDistanceSq, pointTriangleDistanceSq, segmentSegmentDistanceSq } from './oracle.js?v=2.0.0-a';
-import { createScene, SCENE_NAMES } from './scenes.js?v=2.0.0-a';
+import { buildEdges, oracleContacts, compareContacts, pointSegmentDistanceSq, pointTriangleDistanceSq, segmentSegmentDistanceSq } from './oracle.js?v=2.0.0-b';
+import { createScene, SCENE_NAMES } from './scenes.js?v=2.0.0-b';
 
 function close(actual, expected, epsilon = 1e-12) {
   assert.ok(Number.isFinite(actual), `non-finite distance: ${actual}`);

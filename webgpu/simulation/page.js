@@ -1,5 +1,5 @@
-import { createClothScene,createGPUSimulation,runSimulationChecks } from './simulation.js?v=2.0.0-a';
-import { SimulationRenderer } from './renderer.js?v=2.0.0-a';
+import { createClothScene,createGPUSimulation,runSimulationChecks } from './simulation.js?v=2.0.0-b';
+import { SimulationRenderer } from './renderer.js?v=2.0.0-b';
 const el=id=>document.getElementById(id),autorun=new URL(location.href).searchParams.get('autorun')==='1';
 const state={device:null,adapter:{},simulation:null,renderer:null,playing:!autorun&&!matchMedia('(prefers-reduced-motion: reduce)').matches,checking:false,inFlight:0,lost:false};
 let frameId=0,lastFrame=0;

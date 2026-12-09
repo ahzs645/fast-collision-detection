@@ -3,7 +3,7 @@
 // npx playwright install chromium
 import { mkdir, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { serve } from './serve.mjs?v=2.0.0-a';
+import { serve } from './serve.mjs?v=2.0.0-b';
 
 let chromium;
 try { ({ chromium } = await import('playwright')); }

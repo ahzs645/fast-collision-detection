@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { buildTopology, INVALID_ID } from '../src/topology.js?v=2.0.0-a';
+import { buildTopology, INVALID_ID } from '../src/topology.js?v=2.0.0-b';
 
 test('reverse VT seeds are incident faces, handle repeated corners and retain isolated sentinels', () => {
   const mesh = {

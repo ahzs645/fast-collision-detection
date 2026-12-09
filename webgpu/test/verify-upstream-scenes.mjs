@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { UPSTREAM_SCENES, UPSTREAM_SOURCE, createUpstreamScene } from './upstream-scenes.js?v=2.0.0-a';
+import { UPSTREAM_SCENES, UPSTREAM_SOURCE, createUpstreamScene } from './upstream-scenes.js?v=2.0.0-b';
 
 const sourcePath = fileURLToPath(new URL('../../cuda/bench/main.cpp', import.meta.url));
 const source = await readFile(sourcePath, 'utf8');
