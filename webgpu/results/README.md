@@ -4,6 +4,8 @@ This experiment compiled and executed WGSL compute shaders in Chrome on an Apple
 
 These are small-fixture feasibility results. They do not establish upstream benchmark parity, production accuracy, or collision-free simulation.
 
+![WebGPU viewer running on the tested Apple Metal adapter](demo-chrome.jpg)
+
 ## Reproduce and inspect
 
 - [Live interactive demo](https://projects.ahmadjalil.com/fast-collision-detection/webgpu/) — click **Run validation** to measure your own device.
