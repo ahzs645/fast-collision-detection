@@ -1,5 +1,9 @@
 # FastCollision (`st-knn` vs. `bvh8` on Apple Metal)
 
+## WebGPU experiment in this fork
+
+This fork adds an experimental browser ST-kNN adaptation, WebGPU contact viewer, and independent CPU/GPU validation suite in [`webgpu/`](webgpu/README.md). See that directory for the API, local demo instructions, limitations, and measured validation reports. It is separate from the native benchmark and is not a full physics solver.
+
 ![ST-kNN Pipeline](docs/st_knn_fig1.svg)
 
 A standalone, zero-dependency GPU self-collision detection module & **crowdsourced open benchmark** for deformable meshes and cloth on Apple Silicon (Metal 3/4):

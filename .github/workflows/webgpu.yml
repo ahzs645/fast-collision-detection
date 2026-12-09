@@ -1,0 +1,40 @@
+name: WebGPU browser experiment
+
+on:
+  push:
+    branches: [webgpu-browser, main]
+    paths: ['webgpu/**', '.github/workflows/webgpu.yml']
+  pull_request:
+    paths: ['webgpu/**', '.github/workflows/webgpu.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: webgpu
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Independent geometry and oracle unit tests
+        run: npm test
+      - name: Install pinned browser test harness
+        run: npm install --no-save --ignore-scripts playwright@1.62.1
+      - name: Install Chromium and system libraries
+        run: npx playwright install --with-deps chromium
+      - name: Compile and execute WGSL against the CPU reference
+        run: npm run test:browser
+      - name: Upload measured validation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: webgpu-validation
+          path: webgpu/test-output/
+          if-no-files-found: ignore

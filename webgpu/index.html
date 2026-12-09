@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b111b">
+  <meta name="description" content="An experimental WebGPU contact detector for deforming meshes. Explore vertex–triangle and edge–edge contacts, and compare GPU results with an independent CPU reference.">
+  <title>FastCollision · WebGPU Lab</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="FastCollision WebGPU Lab">
+      <span class="brand-icon" aria-hidden="true">⌘</span>
+      <span>FastCollision <span class="brand-light">/ WebGPU Lab</span></span>
+    </a>
+    <nav aria-label="Project links">
+      <a href="https://github.com/ahzs645/fast-collision-detection/tree/webgpu-browser/webgpu">Documentation ↗</a>
+      <a href="https://github.com/ahzs645/fast-collision-detection/tree/webgpu-browser">GitHub ↗</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow"><span class="status-dot"></span> EXPERIMENTAL BROWSER BACKEND</p>
+        <h1 id="page-title">See contact happen.</h1>
+        <p class="subtitle">Deforming meshes. Persistent candidates. Collision detection on your GPU.</p>
+      </div>
+      <div id="device-status" class="device-status" data-state="pending" role="status">
+        <span class="status-dot"></span><span id="device-label">Connecting to WebGPU…</span>
+      </div>
+    </section>
+
+    <div id="error-banner" class="error-banner" role="alert" hidden></div>
+
+    <section class="workspace" aria-label="Collision viewer">
+      <aside class="controls">
+        <div class="section-label">01 / EXPLORE</div>
+        <label for="scene-select">Test scene</label>
+        <select id="scene-select" disabled>
+          <option value="parallel-layers">Sliding layers</option>
+          <option value="folding-sheet">Folded sheet</option>
+          <option value="crossing-edges">Crossing edges</option>
+          <option value="irregular">Irregular mesh</option>
+          <option value="translated">Translated layers</option>
+          <option value="degenerate">Degenerate geometry</option>
+          <option value="empty">Empty mesh</option>
+        </select>
+        <p id="scene-description" class="supporting">Two disconnected sheets slide across each other at a small gap.</p>
+
+        <div class="buttons">
+          <button id="play-button" class="primary" disabled><span aria-hidden="true">Ⅱ</span> Pause</button>
+          <button id="reset-button" class="secondary" disabled>Reset</button>
+        </div>
+
+        <label class="toggle-label" for="contacts-toggle">
+          <input type="checkbox" id="contacts-toggle" checked>
+          <span>Highlight contacts</span>
+          <span class="swatch amber"></span>
+        </label>
+
+        <dl class="geometry-stats">
+          <div><dt>Vertices</dt><dd id="vertex-count">—</dd></div>
+          <div><dt>Triangles</dt><dd id="face-count">—</dd></div>
+          <div><dt>Edges</dt><dd id="edge-count">—</dd></div>
+          <div><dt>Search radius</dt><dd id="radius-value">—</dd></div>
+        </dl>
+
+        <div class="controls-note">
+          <strong>Contact detection</strong>
+          <p>Motion is prescribed. Contacts are highlighted; no collision response is applied.</p>
+        </div>
+
+        <div class="section-label validation-label">02 / VERIFY</div>
+        <p class="supporting">Compare small deterministic scenes with an independent exhaustive CPU reference.</p>
+        <button id="validate-button" class="validate-button" disabled>Run validation <span aria-hidden="true">↗</span></button>
+        <p id="validation-status" class="supporting" role="status" data-state="idle">Validation has not run on this device.</p>
+      </aside>
+
+      <div class="viewer-panel">
+        <div class="viewer-toolbar">
+          <span><span class="live-dot"></span> <span id="viewer-scene-label">Sliding layers</span></span>
+          <span class="backend-tag">ST-kNN · FP32 · K = 4</span>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="viewer" aria-label="Interactive 3D mesh with highlighted collision contacts. Drag to rotate; scroll to zoom." tabindex="0"></canvas>
+          <div id="canvas-placeholder" class="canvas-placeholder">Preparing the collision viewer…</div>
+          <div class="canvas-caption"><span class="swatch cyan"></span> Mesh <span class="swatch amber"></span> Contact primitives</div>
+          <div class="canvas-help">Drag to orbit · Scroll to zoom</div>
+        </div>
+        <div class="metrics" aria-label="Current detection results">
+          <div><span class="metric-label">VERTEX ↔ TRIANGLE</span><strong id="vt-count">—</strong><span class="metric-unit">contact pairs</span></div>
+          <div><span class="metric-label">EDGE ↔ EDGE</span><strong id="ee-count">—</strong><span class="metric-unit">contact pairs</span></div>
+          <div><span class="metric-label">SUBMISSION + READBACK</span><strong id="frame-ms">—</strong><span class="metric-unit">ms / step · includes transfer</span></div>
+          <div><span class="metric-label">OUTPUT OVERFLOW</span><strong id="overflow-count">—</strong><span class="metric-unit">pairs omitted by capacity</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="validation-panel" class="validation-panel" hidden aria-labelledby="validation-title">
+      <div class="validation-header">
+        <div><p class="eyebrow">DEVICE VALIDATION</p><h2 id="validation-title">Check the contacts.</h2></div>
+        <span id="validation-badge" class="badge" data-state="pending">Running</span>
+      </div>
+      <p class="supporting">These fixtures check this experimental browser implementation. They are separate from the upstream native Suite v3 benchmark. ST-kNN is approximate; recall is reported explicitly.</p>
+      <div id="validation-progress" class="validation-progress" aria-live="polite"></div>
+      <details id="validation-details" open>
+        <summary>Full validation report · JSON</summary>
+        <pre id="validation-json" data-state="pending">Waiting for results…</pre>
+      </details>
+    </section>
+
+    <footer>
+      <p>A WebGPU experiment based on <a href="https://github.com/LuckyIYI/fast-collision-detection">LuckyIYI / fast-collision-detection</a>.</p>
+      <p>Discrete proximity contacts · approximate nearest four · not a penetration guarantee</p>
+    </footer>
+  </main>
+  <script type="module" src="./src/demo.js"></script>
+</body>
+</html>

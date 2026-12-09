@@ -1,0 +1,13 @@
+{
+  "name": "fast-collision-webgpu-experiment",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "serve": "node test/serve.mjs",
+    "test:browser": "node test/browser-runner.mjs"
+  },
+  "engines": { "node": ">=22" }
+}
