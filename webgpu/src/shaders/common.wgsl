@@ -2,7 +2,6 @@
 // Geometry and Top-K queries adapted from the upstream FastCollision design.
 
 const INVALID: u32 = 0xffffffffu;
-const HASH_SLOTS: u32 = 8u;
 const MAX_HASH_CELLS: f32 = 4096.0;
 
 struct Params {
@@ -16,8 +15,8 @@ struct Params {
   step: u32,
   maxVtPairs: u32,
   maxEePairs: u32,
-  unused0: u32,
-  unused1: u32,
+  hashSlots: u32,
+  qualityFlags: u32,
   facesOffset: u32,
   edgesOffset: u32,
   faceEdgesOffset: u32,
@@ -26,6 +25,10 @@ struct Params {
   vertexGraphOffset: u32,
   edgeGraphOffset: u32,
   faceGraphOffset: u32,
+  trackingSquared: f32,
+  vertexFaceSeedsOffset: u32,
+  propagationRounds: u32,
+  reserved0: u32,
 };
 
 // Seven storage bindings, within the standard eight-binding WebGPU budget.
@@ -49,7 +52,7 @@ fn emptyTop() -> Top4 {
   var result: Top4;
   for (var i = 0u; i < 4u; i++) {
     result.ids[i] = INVALID;
-    result.d2[i] = params.radius * params.radius;
+    result.d2[i] = params.trackingSquared;
   }
   return result;
 }
@@ -147,6 +150,9 @@ fn segmentSegmentSquared(a: vec3<f32>, b: vec3<f32>, c: vec3<f32>, d: vec3<f32>)
 
 fn evaluateFace(result: ptr<function, Top4>, vertex: u32, face: u32) {
   if (face == INVALID || face >= params.faceCount) { return; }
+  if ((params.qualityFlags & 1u) != 0u) {
+    for (var k = 0u; k < 4u; k++) { if ((*result).ids[k] == face) { return; } }
+  }
   let ids = faceVertices(face);
   if (any(ids == vec3<u32>(vertex))) { return; }
   let p = positions[vertex].xyz;
@@ -156,7 +162,7 @@ fn evaluateFace(result: ptr<function, Top4>, vertex: u32, face: u32) {
   let gap = max(max(p - max(a, max(b, c)), min(a, min(b, c)) - p), vec3<f32>(0.0));
   if (dot(gap, gap) > (*result).d2[3]) { return; }
   let d2 = pointTriangleSquared(p, a, b, c);
-  if (!(d2 < params.radius * params.radius) || d2 > (*result).d2[3]) { return; }
+  if (!(d2 < params.trackingSquared) || d2 > (*result).d2[3]) { return; }
   if (adjacent(vertex, ids.x) || adjacent(vertex, ids.y) || adjacent(vertex, ids.z)) {
     if (!(d2 < params.creaseSquared)) { return; }
   }
@@ -165,6 +171,9 @@ fn evaluateFace(result: ptr<function, Top4>, vertex: u32, face: u32) {
 
 fn evaluateEdge(result: ptr<function, Top4>, edge: u32, other: u32) {
   if (other == INVALID || other >= params.edgeCount || other <= edge) { return; }
+  if ((params.qualityFlags & 1u) != 0u) {
+    for (var k = 0u; k < 4u; k++) { if ((*result).ids[k] == other) { return; } }
+  }
   let ids = edgeVertices(edge);
   let otherIds = edgeVertices(other);
   if (any(otherIds == vec2<u32>(ids.x)) || any(otherIds == vec2<u32>(ids.y))) { return; }
@@ -175,7 +184,7 @@ fn evaluateEdge(result: ptr<function, Top4>, edge: u32, other: u32) {
   let gap = max(max(min(a, b) - max(c, d), min(c, d) - max(a, b)), vec3<f32>(0.0));
   if (dot(gap, gap) > (*result).d2[3]) { return; }
   let d2 = segmentSegmentSquared(a, b, c, d);
-  if (!(d2 < params.radius * params.radius) || d2 > (*result).d2[3]) { return; }
+  if (!(d2 < params.trackingSquared) || d2 > (*result).d2[3]) { return; }
   if (adjacent(ids.x, otherIds.x) || adjacent(ids.x, otherIds.y)
     || adjacent(ids.y, otherIds.x) || adjacent(ids.y, otherIds.y)) {
     if (!(d2 < params.creaseSquared)) { return; }
@@ -200,19 +209,130 @@ fn reservoirHash(id: u32, bucket: u32) -> u32 {
   return value;
 }
 
+// Reverse proposals share the atomic hash binding. Two tails alternate so a
+// dispatch only consumes the previous step and atomically publishes the next.
+fn reverseBase(phase: u32) -> u32 {
+  let hashSize = 2u * (params.hashMask + 1u) * (params.hashSlots + 1u);
+  return hashSize + phase * (params.vertexCount + params.edgeCount) * 4u;
+}
+
+fn previousReverse(query: u32) -> vec4<u32> {
+  let base = reverseBase(params.step & 1u) + query * 4u;
+  return vec4<u32>(atomicLoad(&hashWords[base]), atomicLoad(&hashWords[base + 1u]),
+    atomicLoad(&hashWords[base + 2u]), atomicLoad(&hashWords[base + 3u]));
+}
+
+fn propose(query: u32, slot: u32, candidate: u32) {
+  let base = reverseBase((params.step & 1u) ^ 1u) + query * 4u;
+  atomicStore(&hashWords[base + slot], candidate);
+}
+
+fn reverseFaces(vertex: u32, result: Top4) {
+  if ((params.qualityFlags & 2u) == 0u) { return; }
+  let face0 = topology[params.vertexFaceSeedsOffset + vertex * 2u];
+  if (face0 == INVALID) { return; }
+  let second = topology[params.vertexFaceSeedsOffset + vertex * 2u + 1u];
+  let face1 = select(second, face0, second == INVALID);
+  let baseSlot = reservoirHash(vertex, 0u) % 3u;
+  for (var k = 0u; k < 4u; k++) {
+    let face = result.ids[k];
+    if (face == INVALID) { continue; }
+    let ids = faceVertices(face);
+    let local = adjacent(vertex, ids.x) || adjacent(vertex, ids.y) || adjacent(vertex, ids.z);
+    for (var corner = 0u; corner < 3u; corner++) {
+      let target = ids[corner];
+      let source = select(face0, face1, ((corner + k + params.step) & 1u) != 0u);
+      if (!local) {
+        // Keep three slots for opposite-surface proposals and one for a crease.
+        propose(target, (baseSlot + corner + k) % 3u, source);
+      } else if (target != vertex && !adjacent(vertex, target)) {
+        propose(target, 3u, source);
+      }
+    }
+  }
+}
+
+fn evaluateDerivedEdge(result: ptr<function, Top4>, edge: u32, other: u32) {
+  if (other != INVALID && other < edge && (params.qualityFlags & 2u) != 0u) {
+    // The smaller edge owns the pair. Give it a seed for its next dispatch.
+    propose(params.vertexCount + other, reservoirHash(edge, other) & 3u, edge);
+  } else {
+    evaluateEdge(result, edge, other);
+  }
+}
+
+fn expandFaces(result: ptr<function, Top4>, vertex: u32) {
+  if ((params.qualityFlags & 1u) == 0u) {
+    // Retain the initial prototype's one frozen frontier in baseline mode.
+    var frontier = (*result).ids;
+    for (var k = 0u; k < 4u; k++) {
+      if (frontier[k] == INVALID) { continue; }
+      for (var j = 0u; j < 4u; j++) {
+        evaluateFace(result, vertex, topology[params.faceGraphOffset + frontier[k] * 4u + j]);
+      }
+    }
+    return;
+  }
+  var expanded: array<u32, 16>;
+  let budget = params.propagationRounds * 4u;
+  for (var expansion = 0u; expansion < budget; expansion++) {
+    var seed = INVALID;
+    for (var k = 0u; k < 4u; k++) {
+      let candidate = (*result).ids[k];
+      var seen = candidate == INVALID;
+      for (var j = 0u; j < expansion; j++) { seen = seen || expanded[j] == candidate; }
+      if (!seen) { seed = candidate; break; }
+    }
+    if (seed == INVALID) { break; }
+    expanded[expansion] = seed;
+    for (var j = 0u; j < 4u; j++) {
+      evaluateFace(result, vertex, topology[params.faceGraphOffset + seed * 4u + j]);
+    }
+  }
+}
+
+fn expandEdges(result: ptr<function, Top4>, edge: u32) {
+  if ((params.qualityFlags & 1u) == 0u) {
+    var frontier = (*result).ids;
+    for (var k = 0u; k < 4u; k++) {
+      if (frontier[k] == INVALID) { continue; }
+      for (var j = 0u; j < 8u; j++) {
+        evaluateEdge(result, edge, topology[params.edgeGraphOffset + frontier[k] * 8u + j]);
+      }
+    }
+    return;
+  }
+  var expanded: array<u32, 16>;
+  let budget = params.propagationRounds * 4u;
+  for (var expansion = 0u; expansion < budget; expansion++) {
+    var seed = INVALID;
+    for (var k = 0u; k < 4u; k++) {
+      let candidate = (*result).ids[k];
+      var seen = candidate == INVALID;
+      for (var j = 0u; j < expansion; j++) { seen = seen || expanded[j] == candidate; }
+      if (!seen) { seed = candidate; break; }
+    }
+    if (seed == INVALID) { break; }
+    expanded[expansion] = seed;
+    for (var j = 0u; j < 8u; j++) {
+      evaluateEdge(result, edge, topology[params.edgeGraphOffset + seed * 8u + j]);
+    }
+  }
+}
+
 fn filePrimitive(id: u32, cell: vec3<i32>, kind: u32) {
   let buckets = params.hashMask + 1u;
-  let base = kind * buckets * 9u;
+  let base = kind * buckets * (params.hashSlots + 1u);
   let bucket = hashCell(cell);
   let count = atomicAdd(&hashWords[base + bucket], 1u);
   var slot = count;
-  if (count >= HASH_SLOTS) {
+  if (count >= params.hashSlots) {
     atomicAdd(&counters[4u + kind], 1u);
     slot = reservoirHash(id, bucket) % (count + 1u);
   }
-  if (slot < HASH_SLOTS) {
+  if (slot < params.hashSlots) {
     // Atomics make competing reservoir replacement writes well-defined.
-    atomicStore(&hashWords[base + buckets + bucket * HASH_SLOTS + slot], id);
+    atomicStore(&hashWords[base + buckets + bucket * params.hashSlots + slot], id);
   }
 }
 
@@ -244,19 +364,19 @@ fn fileBounds(id: u32, lo: vec3<f32>, hi: vec3<f32>, kind: u32) {
 fn scanFaceCell(result: ptr<function, Top4>, vertex: u32, cell: vec3<i32>) {
   let buckets = params.hashMask + 1u;
   let bucket = hashCell(cell);
-  let count = min(HASH_SLOTS, atomicLoad(&hashWords[bucket]));
+  let count = min(params.hashSlots, atomicLoad(&hashWords[bucket]));
   for (var k = 0u; k < count; k++) {
-    evaluateFace(result, vertex, atomicLoad(&hashWords[buckets + bucket * HASH_SLOTS + k]));
+    evaluateFace(result, vertex, atomicLoad(&hashWords[buckets + bucket * params.hashSlots + k]));
   }
 }
 
 fn scanEdgeCell(result: ptr<function, Top4>, edge: u32, cell: vec3<i32>) {
   let buckets = params.hashMask + 1u;
-  let base = buckets * 9u;
+  let base = buckets * (params.hashSlots + 1u);
   let bucket = hashCell(cell);
-  let count = min(HASH_SLOTS, atomicLoad(&hashWords[base + bucket]));
+  let count = min(params.hashSlots, atomicLoad(&hashWords[base + bucket]));
   for (var k = 0u; k < count; k++) {
-    evaluateEdge(result, edge, atomicLoad(&hashWords[base + buckets + bucket * HASH_SLOTS + k]));
+    evaluateEdge(result, edge, atomicLoad(&hashWords[base + buckets + bucket * params.hashSlots + k]));
   }
 }
 
@@ -272,7 +392,8 @@ fn scanEdgeNeighborhood(result: ptr<function, Top4>, edge: u32, position: vec3<f
 fn emit(result: Top4, query: u32, kind: u32) {
   var count = 0u;
   for (var i = 0u; i < 4u; i++) {
-    if (result.ids[i] != INVALID) { count++; }
+    // Tracking can retain a near miss. Only strict in-radius hits are contacts.
+    if (result.ids[i] != INVALID && result.d2[i] < params.radius * params.radius) { count++; }
   }
   if (count == 0u) { return; }
   let offset = atomicAdd(&counters[kind], count);

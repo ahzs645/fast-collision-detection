@@ -1,6 +1,6 @@
-import { createDetector } from '../src/detector.js';
-import { createScene } from './scenes.js';
-import { oracleContacts, compareContacts } from './oracle.js';
+import { createDetector as constructDetector } from '../src/detector.js?v=2.0.0-a';
+import { createScene } from './scenes.js?v=2.0.0-a';
+import { oracleContacts, compareContacts } from './oracle.js?v=2.0.0-a';
 
 // These thresholds are fixed before running the GPU tests. This is a small
 // experimental-port suite, NOT the native upstream Suite v3 scoreboard.
@@ -34,7 +34,8 @@ const compact = comparison => ({
 });
 
 /** Runs actual GPU dispatches and compares their readback to an independent CPU oracle. */
-export async function runValidation(device, { onCase = () => {}, adapterInfo = {} } = {}) {
+export async function runValidation(device, { onCase = () => {}, adapterInfo = {}, detectorOptions = {} } = {}) {
+  const createDetector = (gpu, mesh, options = {}) => constructDetector(gpu, mesh, { ...detectorOptions, ...options });
   const cases = [];
   const uncaptured = [];
   const listener = event => uncaptured.push(event.error?.message || String(event.error));
@@ -210,7 +211,7 @@ export async function runValidation(device, { onCase = () => {}, adapterInfo = {
   return {
     suite: VALIDATION_POLICY.suite, generatedAt: new Date().toISOString(), passed,
     summary: `${passedCases}/${cases.length} cases passed`, passedCases, totalCases: cases.length,
-    elapsedMs: clock() - started, policy: VALIDATION_POLICY, adapter: adapterInfo,
+    elapsedMs: clock() - started, policy: VALIDATION_POLICY, detectorOptions, adapter: adapterInfo,
     userAgent: navigator.userAgent,
     timingNote: 'Wall times include submission, GPU completion, and CPU readback. They are not isolated GPU timestamps or native benchmark comparisons.',
     uncapturedErrors: uncaptured, cases,

@@ -1,19 +1,24 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FastCollision WebGPU validation</title>
 <style>body{font:15px system-ui;max-width:1100px;margin:40px auto;padding:0 20px;background:#101721;color:#dce6ee}button{padding:10px 18px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#192330;padding:20px}a{color:#66dcc9}.pass{color:#6bdfaa}.fail{color:#ff9b8b}</style></head>
-<body><a href="../">← Contact viewer</a><h1>WebGPU validation</h1><p>Independent CPU oracle compared with real WGSL dispatches. These fixtures are separate from upstream Suite v3.</p>
+<body><a href="../">← Contact viewer</a> · <a href="../benchmark/">Dynamic benchmark</a> · <a href="../simulation/">Cloth simulation</a><h1>WebGPU validation</h1><p>Independent CPU oracle compared with real WGSL dispatches in baseline and quality modes, plus buffer-lifecycle and timing checks. These fixtures are separate from upstream Suite v3.</p>
 <button id="run">Run validation</button><p id="status" role="status" data-state="idle">Ready</p><ol id="cases"></ol><details open><summary>Full machine-readable result</summary><pre id="validation-json">No results yet.</pre></details>
 <script type="module">
-import {runValidation} from './validation.js';
+import {runValidation} from './validation.js?v=2.0.0-a';
+import {runKernelQualityChecks} from './kernel-quality.js?v=2.0.0-a';
 const button=document.querySelector('#run'),status=document.querySelector('#status'),output=document.querySelector('#validation-json');
 button.addEventListener('click',async()=>{
  button.disabled=true;status.dataset.state='running';status.textContent='Requesting WebGPU adapter…';document.querySelector('#cases').replaceChildren();let device;
  try{
   if(!navigator.gpu)throw new Error('WebGPU is unavailable. Open this page over HTTPS or localhost in a supported browser.');
   const adapter=await navigator.gpu.requestAdapter();if(!adapter)throw new Error('No WebGPU adapter is available.');
-  device=await adapter.requestDevice();const info=adapter.info;
+  device=await adapter.requestDevice({requiredFeatures:adapter.features.has('timestamp-query')?['timestamp-query']:[]});const info=adapter.info;
   const adapterInfo=info?{vendor:info.vendor,architecture:info.architecture,device:info.device,description:info.description,isFallbackAdapter:info.isFallbackAdapter}:{};
-  const report=await runValidation(device,{adapterInfo,onCase:item=>{const li=document.createElement('li');li.textContent=`${item.passed?'PASS':'FAIL'} · ${item.name}${item.error?' · '+item.error:''}`;li.className=item.passed?'pass':'fail';document.querySelector('#cases').append(li);status.textContent=`Completed ${document.querySelector('#cases').children.length} cases`;}});
+  const suites=[],cases=[];
+  const record=prefix=>item=>{const entry={...item,name:`${prefix}/${item.name}`};cases.push(entry);const li=document.createElement('li');li.textContent=`${entry.passed?'PASS':'FAIL'} · ${entry.name}${entry.error?' · '+entry.error:''}`;li.className=entry.passed?'pass':'fail';document.querySelector('#cases').append(li);status.textContent=`Completed ${cases.length} cases`;};
+  for(const mode of ['baseline','quality'])suites.push(await runValidation(device,{adapterInfo,detectorOptions:{mode},onCase:record(mode)}));
+  suites.push(await runKernelQualityChecks(device,{onCase:record('kernel')}));
+  const report={suite:'webgpu-validation-v2',generatedAt:new Date().toISOString(),passed:suites.every(s=>s.passed),summary:`${cases.filter(c=>c.passed).length}/${cases.length} cases passed`,adapter:adapterInfo,userAgent:navigator.userAgent,cases,suiteSummaries:suites.map(s=>({summary:s.summary,passed:s.passed,uncapturedErrors:s.uncapturedErrors||[]}))};
   output.textContent=JSON.stringify(report,null,2);status.textContent=report.summary;status.dataset.state=report.passed?'passed':'failed';
  }catch(error){const report={passed:false,error:error.message};output.textContent=JSON.stringify(report,null,2);status.textContent=error.message;status.dataset.state='failed';}
  finally{button.disabled=false;device?.destroy();}

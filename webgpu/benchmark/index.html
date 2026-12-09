@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FastCollision · Dynamic benchmark</title>
+<link rel="stylesheet" href="./styles.css?v=2.0.0-a"></head><body>
+<header><a href="../">FastCollision / WebGPU Lab</a><nav><a href="../">Contact viewer</a><a href="../simulation/">Cloth simulation</a><a href="https://github.com/ahzs645/fast-collision-detection/tree/webgpu-browser/webgpu">Source ↗</a></nav></header>
+<main><p class="eyebrow">NEXT EXPERIMENT / DYNAMIC WORKLOADS</p><h1>Measure the difficult contacts.</h1><p class="intro">Twelve trajectories from the original project. Compare the first browser backend with the quality mode, using independent CPU checks and GPU timestamps when available.</p>
+<section class="controls" aria-label="Benchmark controls">
+<label>Scene<select id="scene-select"><option value="all">All 12 scenes</option></select></label>
+<label>Resolution<select id="profile-select"><option value="quick">Quick · reduced mesh resolution</option><option value="native">Original · up to 32K vertices</option></select></label>
+<label>Trajectory<select id="trajectory-select"><option value="native">Original 25–30 steps</option><option value="extended">Extend through step 64</option></select></label>
+<label>Reference queries per kind<select id="query-select"><option value="256">256 sampled queries</option><option value="1024">1,024 sampled queries</option></select></label>
+<button id="run">Run comparison</button><button id="stop" disabled>Stop</button>
+</section>
+<p id="status" role="status" data-state="idle">Choose a workload to begin. The larger run can take a few minutes.</p>
+<div class="facts"><p><strong>What is checked?</strong> Every target is considered for each sampled vertex and edge query. All returned pairs receive range, duplication, and output-size checks. The report lists the exact sampled IDs and contact-bearing query counts.</p><p><strong>How is it scored?</strong> The quality target is at least 90% nearest-four recall on each evaluated frame, with valid sampled contacts and no output overflow. The first backend remains visible for comparison. A completed run can fail the target.</p></div>
+<section aria-label="Comparison results"><div class="table-wrap"><table><thead><tr><th>Scene / mode</th><th>Vertices</th><th>Min VT recall</th><th>Min EE recall</th><th>Median GPU</th><th>Median submission + readback</th><th>Result</th></tr></thead><tbody id="results"><tr><td colspan="7">No measurements yet.</td></tr></tbody></table></div></section>
+<p class="note">The scene formulas and deterministic mesh topology are ported from a pinned upstream commit. Float arithmetic and per-frame scoring differ from the native scoreboard. Extended frames extrapolate the motion formulas beyond the original test duration.</p>
+<details><summary>Full measured report · JSON</summary><pre id="benchmark-json">No results yet.</pre></details>
+<button id="download" disabled>Download report</button>
+</main><script type="module" src="./page.js?v=2.0.0-a"></script></body></html>

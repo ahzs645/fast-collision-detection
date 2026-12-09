@@ -1,0 +1,614 @@
+{
+  "suite": "upstream-scene-generator-parity-v1",
+  "generatedAt": "2026-12-09T09:32:33.781Z",
+  "source": {
+    "repository": "https://github.com/LuckyIYI/fast-collision-detection",
+    "commit": "970566411c6a435bb3719e8490dbc93eb35493de",
+    "path": "cuda/bench/main.cpp",
+    "generator": "makeScenarios",
+    "dt": 0.0033333333333333335,
+    "arithmetic": "Same formulas and exact 64-bit PRNG/topology; JavaScript binary64 intermediates, Float32 coordinates. Not bitwise native motion parity.",
+    "evaluation": "Per-frame nearest-four scoring. The native scoreboard uses a three-substep temporal window; its percentages are not directly comparable."
+  },
+  "sourceSha256": "17774f765a1cfa48d302d67f2077b176288a721b4142051c47cf2c37a83ac1dc",
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "compilerFlags": [
+    "-std=c++17",
+    "-O2",
+    "-ffp-contract=off"
+  ],
+  "coordinateToleranceMetres": 5e-7,
+  "topologyRequirement": "Every triangle index matches exactly, including deterministic shuffled vertex and face IDs.",
+  "frameCoverage": "Every vertex at frame 0, final native frame, and extrapolated frame 64 for each of 12 scenes. This checks generator parity, not collision correctness.",
+  "passed": true,
+  "cases": [
+    {
+      "id": "shear-8k",
+      "name": "8K Two-Layer Shear",
+      "vertices": 8192,
+      "triangles": 15876,
+      "facesMatchExactly": true,
+      "nativeFacesSha256": "78ff67b21669c992ba111da1d9769942cdbd78b23cf347ab52e6a1ccfe98ad1d",
+      "rest": {
+        "maximumAbsoluteErrorMetres": 0,
+        "rmsErrorMetres": 0,
+        "differingValues": 0,
+        "totalValues": 24576,
+        "nativeSha256": "627f50043afabc37c6a4d5f91850dc67401bb9a226131b6a6ed6c5705eebe7f0",
+        "javascriptSha256": "627f50043afabc37c6a4d5f91850dc67401bb9a226131b6a6ed6c5705eebe7f0"
+      },
+      "frames": [
+        {
+          "step": 0,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 9.313225746154785e-10,
+          "rmsErrorMetres": 8.29550921406942e-11,
+          "differingValues": 3031,
+          "totalValues": 24576,
+          "nativeSha256": "c578623b69278ee3d9a4d6bf61951943ea7274df73701cf3a8d00d7d5fc12336",
+          "javascriptSha256": "9056935e25778037caae99f36208f03b3e5fabdbf415b42f9ced72054ff09abf"
+        },
+        {
+          "step": 29,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 7.450580596923828e-9,
+          "rmsErrorMetres": 1.0816044710978103e-9,
+          "differingValues": 5789,
+          "totalValues": 24576,
+          "nativeSha256": "d1d91bd002dc041a4dca1a20a58826fba4fdb97a60eebd27ce2970191590c4f2",
+          "javascriptSha256": "fd7df17b68c379d04ca29823b39d65d0b127383784ffba487d7e4c5706095596"
+        },
+        {
+          "step": 64,
+          "isNativeSchedule": false,
+          "maximumAbsoluteErrorMetres": 1.4901161193847656e-8,
+          "rmsErrorMetres": 4.697337606833945e-9,
+          "differingValues": 8972,
+          "totalValues": 24576,
+          "nativeSha256": "eacc8e1800471c9d78618879efa48315d18f4f95454463130cd1fe259df8e46f",
+          "javascriptSha256": "bd219e49dd66e124b79505cf7c485032b2eca3e0749b152871a72cd46f5a8241"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "impact-8k",
+      "name": "8K Folding Impact",
+      "vertices": 8192,
+      "triangles": 15876,
+      "facesMatchExactly": true,
+      "nativeFacesSha256": "78ff67b21669c992ba111da1d9769942cdbd78b23cf347ab52e6a1ccfe98ad1d",
+      "rest": {
+        "maximumAbsoluteErrorMetres": 0,
+        "rmsErrorMetres": 0,
+        "differingValues": 0,
+        "totalValues": 24576,
+        "nativeSha256": "627f50043afabc37c6a4d5f91850dc67401bb9a226131b6a6ed6c5705eebe7f0",
+        "javascriptSha256": "627f50043afabc37c6a4d5f91850dc67401bb9a226131b6a6ed6c5705eebe7f0"
+      },
+      "frames": [
+        {
+          "step": 0,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 1.862645149230957e-9,
+          "rmsErrorMetres": 4.8772439555612e-10,
+          "differingValues": 1685,
+          "totalValues": 24576,
+          "nativeSha256": "586dbc2f5ab0aec248fa0b2192af80c33a26d21eeef2f3f7cc22d209783b1e95",
+          "javascriptSha256": "6a0d1c197f99753eb40cf75f9a53802d017225adc9c9838880c7f1c3c48361cd"
+        },
+        {
+          "step": 29,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 9.313225746154785e-10,
+          "rmsErrorMetres": 8.375256171872998e-11,
+          "differingValues": 1124,
+          "totalValues": 24576,
+          "nativeSha256": "db041eee68d31633027e73e0acef701299e991183d6e6f7fc3c738a5ebc8083a",
+          "javascriptSha256": "73d770f6600406be3454831918e481157ad358f4d5dc45820ffdaa33498959b2"
+        },
+        {
+          "step": 64,
+          "isNativeSchedule": false,
+          "maximumAbsoluteErrorMetres": 9.313225746154785e-10,
+          "rmsErrorMetres": 1.1741526111434776e-10,
+          "differingValues": 1765,
+          "totalValues": 24576,
+          "nativeSha256": "c4d3e726cdc72519d821fab0a3ef00887b061f510cad9c69b3d5472d5feafad4",
+          "javascriptSha256": "c4e3e27dff005a8c8568287d2d727cd08796bad6576819fa72fc6528ef39f937"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "fold-8k",
+      "name": "8K Single-Layer Fold",
+      "vertices": 8100,
+      "triangles": 15842,
+      "facesMatchExactly": true,
+      "nativeFacesSha256": "575dbb5819ce8ab1f5140883b07eb6c4ade90af290af6ec3b8a8f7fb205934e0",
+      "rest": {
+        "maximumAbsoluteErrorMetres": 0,
+        "rmsErrorMetres": 0,
+        "differingValues": 0,
+        "totalValues": 24300,
+        "nativeSha256": "2ba500f3d60ea3226b80f3c667287574e98753b3c6a1a213f546a1b02582dd9e",
+        "javascriptSha256": "2ba500f3d60ea3226b80f3c667287574e98753b3c6a1a213f546a1b02582dd9e"
+      },
+      "frames": [
+        {
+          "step": 0,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 4.656612873077393e-10,
+          "rmsErrorMetres": 6.20162686966539e-11,
+          "differingValues": 704,
+          "totalValues": 24300,
+          "nativeSha256": "a27affff497a53f146e637a925b821369f79f5ec976cad6706a2fe70e6606754",
+          "javascriptSha256": "4c5d4d1ef6e666e2a09f8817e36033bb0932e073db80e63da4f28116477bc753"
+        },
+        {
+          "step": 29,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 2.9802322387695312e-8,
+          "rmsErrorMetres": 6.4048027769967574e-9,
+          "differingValues": 2787,
+          "totalValues": 24300,
+          "nativeSha256": "16cadc097d7a451a0dec6fcd83f875e193dc48b05e7a74b836f9cd8c0d9b2bf8",
+          "javascriptSha256": "9d20b50da93dbdcc9e234e2f0847a23fe70165ed3c6e93dda605ea1dba60f83b"
+        },
+        {
+          "step": 64,
+          "isNativeSchedule": false,
+          "maximumAbsoluteErrorMetres": 1.4901161193847656e-8,
+          "rmsErrorMetres": 2.3357446566520044e-9,
+          "differingValues": 2123,
+          "totalValues": 24300,
+          "nativeSha256": "528c86e3be14b75875dd2406d156aef2786d36ad6c920126865be49ad7f27f1e",
+          "javascriptSha256": "185df7f776359972f788adb3351177a3de121ce1c1d9b14378fa609e48c04273"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "rotated-8k",
+      "name": "8K Rotated Crossing",
+      "vertices": 8192,
+      "triangles": 15876,
+      "facesMatchExactly": true,
+      "nativeFacesSha256": "78ff67b21669c992ba111da1d9769942cdbd78b23cf347ab52e6a1ccfe98ad1d",
+      "rest": {
+        "maximumAbsoluteErrorMetres": 2.9802322387695312e-8,
+        "rmsErrorMetres": 4.159516214195402e-9,
+        "differingValues": 6891,
+        "totalValues": 24576,
+        "nativeSha256": "a87dee3344b4f8e10c4630c92307429e2a784a359e911cd04f8f69a6508418e4",
+        "javascriptSha256": "b489797b8840fe7144666eb5790c6b9fce900053a565670bb1fe3aa46d11ce3b"
+      },
+      "frames": [
+        {
+          "step": 0,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 2.9802322387695312e-8,
+          "rmsErrorMetres": 4.645399996415493e-9,
+          "differingValues": 8316,
+          "totalValues": 24576,
+          "nativeSha256": "a1868d6f768b2ae45bcb9310dcf0e1f6f06908dd7baec900497cd736f57c734b",
+          "javascriptSha256": "ec48d97b4e6f32e9b6f1f6688969430c37b557ba26866228ee5aa0b7231b58ac"
+        },
+        {
+          "step": 29,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 2.9802322387695312e-8,
+          "rmsErrorMetres": 5.754016153167447e-9,
+          "differingValues": 12315,
+          "totalValues": 24576,
+          "nativeSha256": "6a0a033f7882304e877f9114062aa0d07fbd0c73f5934ac9ab80ea4e2152aac2",
+          "javascriptSha256": "2602e4d7380b7d1f28397099ba82fe434ab0b55f517f6885edbe245356b267a2"
+        },
+        {
+          "step": 64,
+          "isNativeSchedule": false,
+          "maximumAbsoluteErrorMetres": 2.9802322387695312e-8,
+          "rmsErrorMetres": 5.703198206581397e-9,
+          "differingValues": 11828,
+          "totalValues": 24576,
+          "nativeSha256": "6e06e0ca632805f3e966b9558ced3071e7fb4fb54464021f4f2e1b59deb84adb",
+          "javascriptSha256": "9603bb525cc687c6d81a9ec481e10d45fdcb9d63fc87a2c144272018982edf79"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "shear-32k",
+      "name": "32K Two-Layer Shear",
+      "vertices": 32768,
+      "triangles": 64516,
+      "facesMatchExactly": true,
+      "nativeFacesSha256": "2246424aeb7e55e8272374b5ce02ba5f3763f78e2e91564e0f59a95143867b38",
+      "rest": {
+        "maximumAbsoluteErrorMetres": 0,
+        "rmsErrorMetres": 0,
+        "differingValues": 0,
+        "totalValues": 98304,
+        "nativeSha256": "101b8ad00ee25072acc0406716731e3713d3d87c656e2f967672823f4b2a06e4",
+        "javascriptSha256": "101b8ad00ee25072acc0406716731e3713d3d87c656e2f967672823f4b2a06e4"
+      },
+      "frames": [
+        {
+          "step": 0,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 6.984919309616089e-10,
+          "rmsErrorMetres": 9.814044530483335e-11,
+          "differingValues": 14985,
+          "totalValues": 98304,
+          "nativeSha256": "a1bdbcbf0b772729f49740a022857ff4fbcff1239de8f005d92f4a0160719880",
+          "javascriptSha256": "4cde49fefc6cf0d7ea23b9e4a2d1b97072f5a54ecf08cab50a8d453390f50596"
+        },
+        {
+          "step": 24,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 2.9802322387695312e-8,
+          "rmsErrorMetres": 2.148374243820136e-9,
+          "differingValues": 23142,
+          "totalValues": 98304,
+          "nativeSha256": "1b535a2dca8aa444985d81bd49c96786a8981cc1bcf84d360f9eeb133f7fa6d2",
+          "javascriptSha256": "7dcb2c7328a9d62e58eb46a3c59569528fac822392a82e7a1d41766a76a869a5"
+        },
+        {
+          "step": 64,
+          "isNativeSchedule": false,
+          "maximumAbsoluteErrorMetres": 1.4901161193847656e-8,
+          "rmsErrorMetres": 4.297112425473023e-9,
+          "differingValues": 36344,
+          "totalValues": 98304,
+          "nativeSha256": "f48e3fa2c3c2e640f05236548af30e8521358ee156ede82727aa0cf1853e1223",
+          "javascriptSha256": "e39f4f42bc91b528bfc43c2b98bb2affd3215af5ba977864444830a7504b30b9"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "fold-32k",
+      "name": "32K Single-Layer Fold",
+      "vertices": 32400,
+      "triangles": 64082,
+      "facesMatchExactly": true,
+      "nativeFacesSha256": "cdd848094b5743760ef5e1635b982d226deca442558d0d3b81373f7a59605208",
+      "rest": {
+        "maximumAbsoluteErrorMetres": 0,
+        "rmsErrorMetres": 0,
+        "differingValues": 0,
+        "totalValues": 97200,
+        "nativeSha256": "c3c44e0603cc9212b4a1bf14b8878c9b74cf1a5ca7300248ea4f90fad38c3d30",
+        "javascriptSha256": "c3c44e0603cc9212b4a1bf14b8878c9b74cf1a5ca7300248ea4f90fad38c3d30"
+      },
+      "frames": [
+        {
+          "step": 0,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 4.656612873077393e-10,
+          "rmsErrorMetres": 6.564981977612963e-11,
+          "differingValues": 3608,
+          "totalValues": 97200,
+          "nativeSha256": "234da60fffbebcce709275d092d9ac679370f26b6686679d369b4103eef307dc",
+          "javascriptSha256": "f352299761b92f16ff6474e607ac5b9115eaa94973cea547b8b7b2c6b38372c1"
+        },
+        {
+          "step": 24,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 2.9802322387695312e-8,
+          "rmsErrorMetres": 5.370322401308251e-9,
+          "differingValues": 9842,
+          "totalValues": 97200,
+          "nativeSha256": "37bec4cade6c35752d84696ad5245af1eb88ad13a4324ed8d523785da98cfb71",
+          "javascriptSha256": "1e7ee2bf51b7d0a2c703c5eb4463b79338cb8fa11955545e2b41fe8bc76d341d"
+        },
+        {
+          "step": 64,
+          "isNativeSchedule": false,
+          "maximumAbsoluteErrorMetres": 1.4901161193847656e-8,
+          "rmsErrorMetres": 2.35777930360249e-9,
+          "differingValues": 9274,
+          "totalValues": 97200,
+          "nativeSha256": "75946692213610e6950652481ec73b5aa0c156384b12025af87fb26b41893a94",
+          "javascriptSha256": "99a097060ea3cd45de7fa4bb77bca2392ffc043ade6e7ae3ca09704d6f9eef67"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "twist-8k",
+      "name": "8K Tight Twist",
+      "vertices": 8100,
+      "triangles": 15842,
+      "facesMatchExactly": true,
+      "nativeFacesSha256": "575dbb5819ce8ab1f5140883b07eb6c4ade90af290af6ec3b8a8f7fb205934e0",
+      "rest": {
+        "maximumAbsoluteErrorMetres": 0,
+        "rmsErrorMetres": 0,
+        "differingValues": 0,
+        "totalValues": 24300,
+        "nativeSha256": "2ba500f3d60ea3226b80f3c667287574e98753b3c6a1a213f546a1b02582dd9e",
+        "javascriptSha256": "2ba500f3d60ea3226b80f3c667287574e98753b3c6a1a213f546a1b02582dd9e"
+      },
+      "frames": [
+        {
+          "step": 0,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 4.0978193283081055e-8,
+          "rmsErrorMetres": 5.945000716116875e-9,
+          "differingValues": 8666,
+          "totalValues": 24300,
+          "nativeSha256": "c43bdb3633a233d1e81e750cc49c3724cd4fd75aac21725325c55765ede0038f",
+          "javascriptSha256": "eccd34c44bdb8c82726d0a382075764d78c686225cf3437dfc76e2f08c38f02d"
+        },
+        {
+          "step": 29,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 4.284083843231201e-8,
+          "rmsErrorMetres": 5.6142980255542715e-9,
+          "differingValues": 12606,
+          "totalValues": 24300,
+          "nativeSha256": "c20f4f0fa75ddb8502524dbf760e3a33b8ba65ca98a7fb091e94bf36ef3220b6",
+          "javascriptSha256": "3bd497c4afa0a1f91266c67cafe1628343905727780aa30201c71ca2f3bbf92a"
+        },
+        {
+          "step": 64,
+          "isNativeSchedule": false,
+          "maximumAbsoluteErrorMetres": 4.470348358154297e-8,
+          "rmsErrorMetres": 6.003107374147196e-9,
+          "differingValues": 13377,
+          "totalValues": 24300,
+          "nativeSha256": "23a52aeb854733ca884320ba89d903dd95301d9a8f31c21cbc5e1599f0cdcd0a",
+          "javascriptSha256": "0e9cd0c598cd82b0228c72780b8b52ba25fa9a212e392a139409233ff4a2d26f"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "flick-8k",
+      "name": "8K Fast Flick",
+      "vertices": 8192,
+      "triangles": 15876,
+      "facesMatchExactly": true,
+      "nativeFacesSha256": "78ff67b21669c992ba111da1d9769942cdbd78b23cf347ab52e6a1ccfe98ad1d",
+      "rest": {
+        "maximumAbsoluteErrorMetres": 0,
+        "rmsErrorMetres": 0,
+        "differingValues": 0,
+        "totalValues": 24576,
+        "nativeSha256": "627f50043afabc37c6a4d5f91850dc67401bb9a226131b6a6ed6c5705eebe7f0",
+        "javascriptSha256": "627f50043afabc37c6a4d5f91850dc67401bb9a226131b6a6ed6c5705eebe7f0"
+      },
+      "frames": [
+        {
+          "step": 0,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 4.656612873077393e-10,
+          "rmsErrorMetres": 7.206049811235315e-11,
+          "differingValues": 2513,
+          "totalValues": 24576,
+          "nativeSha256": "db721f8f3db78040ba64c602e8480ab246a98b823f7caf212ba6958213d5a866",
+          "javascriptSha256": "2a6dcf0eb7e4c9e2cf35f25121203ad2c7858b82f6e32fe7180c1e0cb39cb969"
+        },
+        {
+          "step": 29,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 2.9802322387695312e-8,
+          "rmsErrorMetres": 1.525737401465863e-8,
+          "differingValues": 16948,
+          "totalValues": 24576,
+          "nativeSha256": "186678c5cb8c2234835195f25c3499290be12c9af9ff149fb46288c208beced4",
+          "javascriptSha256": "29e0cc3f8f991b9d59caa523529da4a74eb6666f2fa3d3cedef663e1b4ccf96c"
+        },
+        {
+          "step": 64,
+          "isNativeSchedule": false,
+          "maximumAbsoluteErrorMetres": 5.960464477539063e-8,
+          "rmsErrorMetres": 3.073486241271306e-8,
+          "differingValues": 18694,
+          "totalValues": 24576,
+          "nativeSha256": "041146c3ca2e37a9888cea47e498dbf84afebb202ffea251e5fab142adf5374e",
+          "javascriptSha256": "fc2ca1dabc61b01dd71b76a8031bf481dfa05a4372735c62d4a9505d60b37b79"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "coarse-crossing",
+      "name": "Coarse X-Crossing",
+      "vertices": 1152,
+      "triangles": 2116,
+      "facesMatchExactly": true,
+      "nativeFacesSha256": "ad5971c316c5b0dae233f9a851a33445f2b96a6bf6be35fa40c58fbdef0217e3",
+      "rest": {
+        "maximumAbsoluteErrorMetres": 0,
+        "rmsErrorMetres": 0,
+        "differingValues": 0,
+        "totalValues": 3456,
+        "nativeSha256": "a50b15da1109f89057d2f2206ff2da2dd457ea45a68ab908b1d1c1a545ef4381",
+        "javascriptSha256": "a50b15da1109f89057d2f2206ff2da2dd457ea45a68ab908b1d1c1a545ef4381"
+      },
+      "frames": [
+        {
+          "step": 0,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 2.9802322387695312e-8,
+          "rmsErrorMetres": 4.084720156758557e-9,
+          "differingValues": 766,
+          "totalValues": 3456,
+          "nativeSha256": "d518f4c60051a6a66aa1530dd1e019ba28cf373dbaa3472814aa424c5a525f7a",
+          "javascriptSha256": "3f71ced6d6240fd5669ea73b2ef4101790e201bab65320ef8d91aed039c0175b"
+        },
+        {
+          "step": 29,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 2.9802322387695312e-8,
+          "rmsErrorMetres": 4.603958436922487e-9,
+          "differingValues": 1231,
+          "totalValues": 3456,
+          "nativeSha256": "3dbcbde3e7537a904358bae38a82ffbd48982be1c91ec485bd17a19c480119e2",
+          "javascriptSha256": "b70d349234363f5622c06ef85dc6f0c17f88a760906e29894a156bbd80cdf0c4"
+        },
+        {
+          "step": 64,
+          "isNativeSchedule": false,
+          "maximumAbsoluteErrorMetres": 2.9802322387695312e-8,
+          "rmsErrorMetres": 5.528680256542468e-9,
+          "differingValues": 1163,
+          "totalValues": 3456,
+          "nativeSha256": "1074dc4e66f5e44e15816ede9930527ba246295f9d24cc11c6435d0013e4d6bc",
+          "javascriptSha256": "0190c8ceb86fec3094fb11b15ca48e6ebc321110ba37fffb0247165c7bee1ab6"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "unstructured-fold",
+      "name": "10K Unstructured Fold",
+      "vertices": 10000,
+      "triangles": 19602,
+      "facesMatchExactly": true,
+      "nativeFacesSha256": "5ab4ba736442c1c1538c8b56ceeab7de3c25f784d5d9b673584d2e3629eb97ae",
+      "rest": {
+        "maximumAbsoluteErrorMetres": 0,
+        "rmsErrorMetres": 0,
+        "differingValues": 0,
+        "totalValues": 30000,
+        "nativeSha256": "1fc9b2604f0f718df8f34b64676cc7a4bab5bc71e68ad89843a9625635172d8e",
+        "javascriptSha256": "1fc9b2604f0f718df8f34b64676cc7a4bab5bc71e68ad89843a9625635172d8e"
+      },
+      "frames": [
+        {
+          "step": 0,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 6.984919309616089e-10,
+          "rmsErrorMetres": 7.782516143200479e-11,
+          "differingValues": 4823,
+          "totalValues": 30000,
+          "nativeSha256": "9b77d83a1b70039eb413f44cd99c3ee9e6c1c2f5c9d61bda6d1e3af7feb47dcc",
+          "javascriptSha256": "46358a1132b395d053f2cef1489196a977fd7aa04303f278cbd4275d8188fb4f"
+        },
+        {
+          "step": 29,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 1.4901161193847656e-8,
+          "rmsErrorMetres": 2.475323674562686e-9,
+          "differingValues": 7018,
+          "totalValues": 30000,
+          "nativeSha256": "585818cb3e0bfbc6061ff99b1a443faed80a7913aff00ee1856e9cfa748f2972",
+          "javascriptSha256": "47eb0b0573c85ca455f5a803366ea2aeb7b108ee2861626dfbf03e4f21932e7f"
+        },
+        {
+          "step": 64,
+          "isNativeSchedule": false,
+          "maximumAbsoluteErrorMetres": 2.9802322387695312e-8,
+          "rmsErrorMetres": 5.6990576031715424e-9,
+          "differingValues": 9022,
+          "totalValues": 30000,
+          "nativeSha256": "56ae989385412a2b97eaaf04d0de96fcfcfeae617fa137148d8b2e691a6d64bb",
+          "javascriptSha256": "f9c2216e1c10503eaeaa283979355fbbdc6b09c6dab27715ee8e8d2fb0275e9c"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "irregular-sleeve",
+      "name": "12K Irregular Sleeve",
+      "vertices": 12000,
+      "triangles": 23760,
+      "facesMatchExactly": true,
+      "nativeFacesSha256": "cb9488b7bfd8606ffd4af25c180be12978893c5c55a3ff44be6dfcfb5fb09d6f",
+      "rest": {
+        "maximumAbsoluteErrorMetres": 3.725290298461914e-9,
+        "rmsErrorMetres": 2.1565307754406252e-10,
+        "differingValues": 272,
+        "totalValues": 36000,
+        "nativeSha256": "318745dd41ac5ae988d220756a8aaaf517cf4b8e1821ee0baf598b24b8d1e7d9",
+        "javascriptSha256": "3659f1062209948cd5b85517778d20880b6c812b8d5dd6132968f72ed7bb563a"
+      },
+      "frames": [
+        {
+          "step": 0,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 1.4901161193847656e-8,
+          "rmsErrorMetres": 1.5388356531357088e-9,
+          "differingValues": 8646,
+          "totalValues": 36000,
+          "nativeSha256": "224a6a52fc6901db3be53eb58f9294ec4038a90428fdd521eee3e35973284340",
+          "javascriptSha256": "f7fc23c176cbcae7fc2d2fb4c50c7abb1b3d2bae4ff5f37aa19113177c1668eb"
+        },
+        {
+          "step": 29,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 1.862645149230957e-8,
+          "rmsErrorMetres": 4.5500338290209546e-9,
+          "differingValues": 21430,
+          "totalValues": 36000,
+          "nativeSha256": "a99778a0bc10abf0675e2089715e362f8c249cee03ed59bfa4c495e6018abf70",
+          "javascriptSha256": "12c4e5c029caaf99cafb2dc86b19fbb89725a00a9ec50d7fbbd7c52d560dddc8"
+        },
+        {
+          "step": 64,
+          "isNativeSchedule": false,
+          "maximumAbsoluteErrorMetres": 2.60770320892334e-8,
+          "rmsErrorMetres": 4.828702583847636e-9,
+          "differingValues": 21496,
+          "totalValues": 36000,
+          "nativeSha256": "bedba555d8b737608fded7b11df86c2762041dc6252015513eac0594dd882b43",
+          "javascriptSha256": "92677cb86cc726fb0a2da7fdef7cd729c4c079025194e53dafd0c61a4bdb33bd"
+        }
+      ],
+      "passed": true
+    },
+    {
+      "id": "coarse-on-fine",
+      "name": "Coarse-on-Fine Contact",
+      "vertices": 8884,
+      "triangles": 17300,
+      "facesMatchExactly": true,
+      "nativeFacesSha256": "4a472a6d50e6f4686dbeff53e3b4c78be7010c2c051cad14d9de2f9cda457b5d",
+      "rest": {
+        "maximumAbsoluteErrorMetres": 0,
+        "rmsErrorMetres": 0,
+        "differingValues": 0,
+        "totalValues": 26652,
+        "nativeSha256": "2d3344e09f9d1b4440e25b5f046412093d0b4c9168537db0ac59243f78866d66",
+        "javascriptSha256": "2d3344e09f9d1b4440e25b5f046412093d0b4c9168537db0ac59243f78866d66"
+      },
+      "frames": [
+        {
+          "step": 0,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 4.656612873077393e-10,
+          "rmsErrorMetres": 1.0132370219293872e-10,
+          "differingValues": 3064,
+          "totalValues": 26652,
+          "nativeSha256": "c5d2521b3ec5f52ab5e286e53c792ea3334a21e83c951f0b3130bcf86bd41257",
+          "javascriptSha256": "59d12028639b48853fe9d465d7b2a82a0180d28837d234c3bf15f2fe19020a99"
+        },
+        {
+          "step": 29,
+          "isNativeSchedule": true,
+          "maximumAbsoluteErrorMetres": 7.450580596923828e-9,
+          "rmsErrorMetres": 8.563256496309156e-10,
+          "differingValues": 5484,
+          "totalValues": 26652,
+          "nativeSha256": "c0938b024b1e674b19c652f463a2ab949ab93ddfa939116a2598be7b591aaab9",
+          "javascriptSha256": "bafc032aca4ba31029df21f98be8dd26d490b971e8e1fbb3923dfccee2ada7c6"
+        },
+        {
+          "step": 64,
+          "isNativeSchedule": false,
+          "maximumAbsoluteErrorMetres": 2.9802322387695312e-8,
+          "rmsErrorMetres": 3.901778121945303e-9,
+          "differingValues": 7069,
+          "totalValues": 26652,
+          "nativeSha256": "5ca5e7b79b3121c2f31969e5814b242b4a59f54182170ba173625d0e37e8d979",
+          "javascriptSha256": "2947775d9f9a1174f27b23dc73faa84230b6eb108a8e3fb54934c301c8858f7c"
+        }
+      ],
+      "passed": true
+    }
+  ]
+}

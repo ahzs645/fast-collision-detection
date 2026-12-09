@@ -1,7 +1,7 @@
-import { createDetector } from './detector.js';
-import { ContactRenderer } from './renderer.js';
-import { createScene } from '../test/scenes.js';
-import { runValidation } from '../test/validation.js';
+import { createDetector } from './detector.js?v=2.0.0-a';
+import { ContactRenderer } from './renderer.js?v=2.0.0-a';
+import { createScene } from '../test/scenes.js?v=2.0.0-a';
+import { runValidation } from '../test/validation.js?v=2.0.0-a';
 
 const el = (id) => document.getElementById(id);
 const names = { 'parallel-layers':'Sliding layers', 'folding-sheet':'Folded sheet', 'crossing-edges':'Crossing edges', irregular:'Irregular mesh', translated:'Translated layers', degenerate:'Degenerate geometry', empty:'Empty mesh' };

@@ -7,7 +7,10 @@ fn clear(@builtin(global_invocation_id) gid: vec3<u32>) {
   let buckets = params.hashMask + 1u;
   if (i < buckets) {
     atomicStore(&hashWords[i], 0u);
-    atomicStore(&hashWords[buckets * 9u + i], 0u);
+    atomicStore(&hashWords[buckets * (params.hashSlots + 1u) + i], 0u);
+  }
+  if ((params.qualityFlags & 2u) != 0u && i < (params.vertexCount + params.edgeCount) * 4u) {
+    atomicStore(&hashWords[reverseBase((params.step & 1u) ^ 1u) + i], INVALID);
   }
   if (i < 8u) { atomicStore(&counters[i], 0u); }
 }
@@ -37,6 +40,10 @@ fn query_vt(@builtin(global_invocation_id) gid: vec3<u32>) {
   var best = emptyTop();
   let prior = previous[vertex];
   for (var k = 0u; k < 4u; k++) { evaluateFace(&best, vertex, prior[k]); }
+  if ((params.qualityFlags & 2u) != 0u) {
+    let reverse = previousReverse(vertex);
+    for (var k = 0u; k < 4u; k++) { evaluateFace(&best, vertex, reverse[k]); }
+  }
   for (var k = 0u; k < 8u; k++) {
     let neighbor = topology[params.vertexGraphOffset + vertex * 8u + k];
     if (neighbor != INVALID) {
@@ -52,14 +59,9 @@ fn query_vt(@builtin(global_invocation_id) gid: vec3<u32>) {
       for (var x = -1; x <= 1; x++) { scanFaceCell(&best, vertex, cell + vec3<i32>(x, y, z)); }
     }
   }
-  let frontier = best.ids;
-  for (var k = 0u; k < 4u; k++) {
-    if (frontier[k] == INVALID) { continue; }
-    for (var j = 0u; j < 4u; j++) {
-      evaluateFace(&best, vertex, topology[params.faceGraphOffset + frontier[k] * 4u + j]);
-    }
-  }
+  expandFaces(&best, vertex);
   current[vertex] = vec4<u32>(best.ids[0], best.ids[1], best.ids[2], best.ids[3]);
+  reverseFaces(vertex, best);
   emit(best, vertex, 0u);
 }
 
@@ -70,6 +72,10 @@ fn query_ee(@builtin(global_invocation_id) gid: vec3<u32>) {
   var best = emptyTop();
   let prior = previous[params.vertexCount + edge];
   for (var k = 0u; k < 4u; k++) { evaluateEdge(&best, edge, prior[k]); }
+  if ((params.qualityFlags & 2u) != 0u) {
+    let reverse = previousReverse(params.vertexCount + edge);
+    for (var k = 0u; k < 4u; k++) { evaluateEdge(&best, edge, reverse[k]); }
+  }
   for (var k = 0u; k < 8u; k++) {
     let neighbor = topology[params.edgeGraphOffset + edge * 8u + k];
     if (neighbor != INVALID) {
@@ -85,7 +91,7 @@ fn query_ee(@builtin(global_invocation_id) gid: vec3<u32>) {
       let face = candidates[k];
       if (face == INVALID) { continue; }
       for (var j = 0u; j < 3u; j++) {
-        evaluateEdge(&best, edge, topology[params.faceEdgesOffset + face * 3u + j]);
+        evaluateDerivedEdge(&best, edge, topology[params.faceEdgesOffset + face * 3u + j]);
       }
     }
   }
@@ -107,13 +113,7 @@ fn query_ee(@builtin(global_invocation_id) gid: vec3<u32>) {
     scanEdgeNeighborhood(&best, edge, b);
     scanEdgeNeighborhood(&best, edge, (a + b) * 0.5);
   }
-  let frontier = best.ids;
-  for (var k = 0u; k < 4u; k++) {
-    if (frontier[k] == INVALID) { continue; }
-    for (var j = 0u; j < 8u; j++) {
-      evaluateEdge(&best, edge, topology[params.edgeGraphOffset + frontier[k] * 8u + j]);
-    }
-  }
+  expandEdges(&best, edge);
   current[params.vertexCount + edge] = vec4<u32>(best.ids[0], best.ids[1], best.ids[2], best.ids[3]);
   emit(best, edge, 1u);
 }

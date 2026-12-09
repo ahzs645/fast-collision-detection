@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b111b"><title>Cloth response · FastCollision WebGPU</title>
+  <link rel="stylesheet" href="../styles.css?v=2.0.0-a">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="../"><span class="brand-icon" aria-hidden="true">⌘</span><span>FastCollision <span class="brand-light">/ GPU simulation</span></span></a>
+    <nav aria-label="Project links"><a href="../">Contact viewer</a><a href="../benchmark/">Larger workloads</a><a href="https://github.com/ahzs645/fast-collision-detection/tree/webgpu-browser/webgpu">Documentation ↗</a></nav>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="page-title">
+      <div><p class="eyebrow"><span class="status-dot"></span> EXPERIMENTAL CONTACT RESPONSE</p><h1 id="page-title">Let the cloth fall.</h1><p class="subtitle">Gravity moves the sheet. Detected contacts hold it above the block.</p></div>
+      <div id="device-status" class="device-status" data-state="pending" role="status"><span class="status-dot"></span><span id="device-label">Connecting to WebGPU…</span></div>
+    </section>
+    <div id="error-banner" class="error-banner" role="alert" hidden></div>
+    <section class="workspace" aria-label="GPU cloth simulation">
+      <aside class="controls">
+        <div class="section-label">01 / EXPLORE</div>
+        <h2 style="font-size:1.1rem">Pinned cloth + rigid block</h2>
+        <p class="supporting">Two corners hold the sheet in place. The rest falls under gravity and settles onto the obstacle.</p>
+        <div class="buttons"><button id="play-button" class="primary" disabled>Ⅱ Pause</button><button id="reset-button" class="secondary" disabled>Reset</button></div>
+        <label class="toggle-label" for="response-toggle"><input type="checkbox" id="response-toggle" checked disabled><span>Obstacle collisions</span></label>
+        <p class="supporting">Switch collisions off to see the same cloth pass through the block. Reset to compare from the same starting position.</p>
+        <dl class="geometry-stats"><div><dt>Cloth vertices</dt><dd id="vertex-count">—</dd></div><div><dt>Pinned corners</dt><dd>2</dd></div><div><dt>Gravity</dt><dd>−2.5 units/s²</dd></div><div><dt>Contact separation</dt><dd>0.025 units</dd></div></dl>
+        <div class="controls-note"><strong>All motion stays on the GPU</strong><p>Integration, distance constraints, contact response, and rendering share the position buffer.</p></div>
+        <div class="section-label validation-label">02 / VERIFY</div>
+        <p class="supporting">Check an isolated contact, distance constraints, pinned vertices, finite motion, and reset behavior.</p>
+        <button id="validate-button" class="validate-button" disabled>Run simulation checks <span aria-hidden="true">↗</span></button>
+        <p id="validation-status" class="supporting" role="status" data-state="idle">Simulation checks have not run on this device.</p>
+      </aside>
+      <div class="viewer-panel">
+        <div class="viewer-toolbar"><span><span class="live-dot"></span> Falling cloth</span><span id="response-label" class="backend-tag">Obstacle collisions on</span></div>
+        <div class="canvas-wrap"><canvas id="viewer" aria-label="Interactive cloth simulation. Drag to rotate; scroll to zoom." tabindex="0"></canvas><div id="canvas-placeholder" class="canvas-placeholder">Preparing the simulation…</div><div class="canvas-caption"><span class="swatch cyan"></span> Cloth <span class="swatch amber"></span> Pinned corners</div><div class="canvas-help">Drag to orbit · Scroll to zoom</div></div>
+        <div class="metrics" aria-label="Simulation progress"><div><span class="metric-label">SIMULATED TIME</span><strong id="sim-time">0.00</strong><span class="metric-unit">seconds</span></div><div><span class="metric-label">SIMULATION STEPS</span><strong id="step-count">0</strong><span class="metric-unit">two per displayed frame</span></div><div><span class="metric-label">POSITION READBACKS</span><strong>0</strong><span class="metric-unit">during normal animation</span></div><div><span class="metric-label">CONTACT READBACKS</span><strong>0</strong><span class="metric-unit">during normal animation</span></div></div>
+      </div>
+    </section>
+    <section id="validation-panel" class="validation-panel" hidden aria-labelledby="validation-title">
+      <div class="validation-header"><div><p class="eyebrow">DEVICE VALIDATION</p><h2 id="validation-title">Check the response.</h2></div><span id="validation-badge" class="badge" data-state="pending">Running</span></div>
+      <p class="supporting">Explicit checks read results back for verification. Normal animation keeps geometry and contacts on the GPU.</p>
+      <div id="validation-progress" class="validation-progress" aria-live="polite"></div>
+      <details open><summary>Full simulation report · JSON</summary><pre id="validation-json" data-state="idle">Waiting for results…</pre></details>
+    </section>
+    <footer><p>Verlet prediction · Jacobi distance constraints · static-triangle vertex contact response</p><p>Experimental discrete response · self-collision and edge response are not applied · no penetration guarantee</p></footer>
+  </main>
+  <script type="module" src="./page.js?v=2.0.0-a"></script>
+</body>
+</html>

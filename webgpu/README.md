@@ -6,6 +6,8 @@ A dependency-free browser experiment based on FastCollision's ST-kNN design. It 
 
 **[Open the live demo](https://projects.ahmadjalil.com/fast-collision-detection/webgpu/)** · **[Read the measured results](results/README.md)**
 
+The next experiment adds a [paired dynamic benchmark](https://projects.ahmadjalil.com/fast-collision-detection/webgpu/benchmark/) and a [GPU-resident cloth response example](https://projects.ahmadjalil.com/fast-collision-detection/webgpu/simulation/). The first backend remains selectable as `mode: 'baseline'`; the default `mode: 'quality'` adds 32-slot hash reservoirs, off-radius candidate tracking, bounded best-first propagation and reverse proposals. Current GPU execution results are recorded separately from the initial prototype below.
+
 The initial version passed all 13 GPU validation cases in Chrome on an Apple Metal adapter and in Chromium/SwiftShader. The independent CPU suite also passed 13 tests. The result report includes the missed contacts and the distinction between nearest-four recall and all contacts within the radius.
 
 Fork base: `970566411c6a435bb3719e8490dbc93eb35493de` (2026-12-09). Initial source audit: `7be53d23b22d00a2e4518c927c4e25bbc864f1ae`. Original source and license: [LuckyIYI/fast-collision-detection](https://github.com/LuckyIYI/fast-collision-detection), MIT. The upstream native benchmark remains separate from this experiment.
@@ -26,7 +28,7 @@ Open `http://127.0.0.1:8080/` in a WebGPU-capable browser. No dependency install
 - FP32 vertex–triangle and edge–edge distance queries with degenerate-geometry handling.
 - Four nearest discovered eligible contacts per query.
 - Persistent candidate buffers and bounded mesh-neighbor propagation.
-- Eight-slot atomic rotating hash reservoirs, rebuilt every detection step.
+- Configurable atomic rotating hash reservoirs (eight slots in baseline; 32 by default in quality), rebuilt every detection step.
 - Face and edge AABB insertion, with bounded work and explicit oversized-primitive diagnostics.
 - Full CSR one-ring adjacency for eligibility; propagation uses smaller bounded neighbor lists.
 - Seven storage-buffer bindings, 64/128-thread workgroups, no optional f16 or subgroup requirement.
@@ -38,7 +40,7 @@ Open `http://127.0.0.1:8080/` in a WebGPU-capable browser. No dependency install
 
 This first version uses JavaScript mesh preprocessing. The native C++ core is not compiled to Wasm in this prototype. Automatically extracted edges have stable lexicographic IDs; caller-supplied edges retain their supplied order after endpoint canonicalization.
 
-The browser version adds an edge hash to support first-frame edge discovery. It samples primitive AABBs and uses a 27-cell vertex query, rather than reproducing all native spatial-sampling optimizations. The persistent Top-4 cache contains active in-radius candidates. Reverse-proposal feedback, off-radius candidate persistence, CFL-gated skipped hash refreshes, SIMD compaction, BVH8, and meshlet-kNN are not implemented.
+The browser version adds an edge hash to support first-frame edge discovery. It samples primitive AABBs and uses a 27-cell vertex query, rather than reproducing all native spatial-sampling optimizations. Baseline caches active in-radius candidates; quality retains discovered candidates up to twice the radius, with strict in-radius contact output. Quality also adds reverse-proposal feedback and bounded best-first graph expansion. CFL-gated skipped hash refreshes, SIMD compaction, BVH8, and meshlet-kNN are not implemented.
 
 Hash reservoirs are lossy. Oversized primitives use bounded fallback sampling when their AABB would exceed 4,096 grid cells. GPU scheduling can change which samples survive. These choices mean missed contacts remain possible. The result is discrete proximity detection, not continuous collision detection and not a penetration guarantee.
 

@@ -103,8 +103,15 @@ export function buildTopology(mesh) {
     edgeGraph.set(links, e * 8);
   }
   const faceEdges = new Uint32Array(faceCount * 3).fill(INVALID_ID);
+  // Two incident faces provide reverse VT proposals back to the opposite side.
+  const vertexFaceSeeds = new Uint32Array(vertexCount * 2).fill(INVALID_ID);
   const edgeFaces = Array.from({ length: edgeCount }, () => []);
   for (let f = 0; f < faceCount; f++) {
+    for (let k = 0; k < 3; k++) {
+      const base = faces[f * 3 + k] * 2;
+      if (vertexFaceSeeds[base] === INVALID_ID) vertexFaceSeeds[base] = f;
+      else if (vertexFaceSeeds[base] !== f && vertexFaceSeeds[base + 1] === INVALID_ID) vertexFaceSeeds[base + 1] = f;
+    }
     for (let k = 0; k < 3; k++) {
       const e = edgeIds.get(key(faces[f * 3 + k], faces[f * 3 + (k + 1) % 3]));
       if (e !== undefined) { faceEdges[f * 3 + k] = e; edgeFaces[e].push(f); }
@@ -125,7 +132,7 @@ export function buildTopology(mesh) {
     faceGraph.set(links, f * 4);
   }
 
-  const arrays = { faces, edges, faceEdges, neighborOffsets, neighborIds, vertexGraph, edgeGraph, faceGraph };
+  const arrays = { faces, edges, faceEdges, neighborOffsets, neighborIds, vertexGraph, edgeGraph, faceGraph, vertexFaceSeeds };
   const offsets = {};
   let words = 0;
   for (const [name, array] of Object.entries(arrays)) { offsets[name] = words; words += array.length; }
