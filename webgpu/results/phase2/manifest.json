@@ -1,0 +1,93 @@
+{
+  "implementationCommit": "27bb7faf03f611cf58beb06149c2f0906a02e5ae",
+  "source": "Raw measured JSON/PNG files are unmodified extracts from GitHub Actions artifacts of the two linked runs; summary.json is derived from those reports.",
+  "normalWorkflow": "https://github.com/ahzs645/fast-collision-detection/actions/runs/48273772356",
+  "nativeWorkflow": "https://github.com/ahzs645/fast-collision-detection/actions/runs/48273772577",
+  "files": [
+    {
+      "path": "dynamic-native-coarse-crossing.json",
+      "bytes": 61855,
+      "sha256": "4ddec03a52912e41beb6ad8f3742318ced422013271738b5f859cf64075f2199"
+    },
+    {
+      "path": "dynamic-native-coarse-on-fine.json",
+      "bytes": 63298,
+      "sha256": "16d5e9f80c5fb1f507c70bf7329ba2aa0275837025f98cc5831f5d1ee2bc36b0"
+    },
+    {
+      "path": "dynamic-native-flick-8k-extended.json",
+      "bytes": 75210,
+      "sha256": "92778d52a4663d23e55dd7a21f0d54f9f7a1d6819050e4751bd781deb14a69b1"
+    },
+    {
+      "path": "dynamic-native-fold-32k.json",
+      "bytes": 56952,
+      "sha256": "6ca0a2ef9c499114271b62fc9dd39d2195ffb34fa749fd7ea414722d61d9ab60"
+    },
+    {
+      "path": "dynamic-native-fold-8k.json",
+      "bytes": 62662,
+      "sha256": "da9d4cf5af6b2d1f311758f755fc68559cfaa6115f597ed0beee15bf534dcbcc"
+    },
+    {
+      "path": "dynamic-native-impact-8k.json",
+      "bytes": 61731,
+      "sha256": "d3a47d48b4211894558b84298a9f41af7e2fc6fb3fc96b94b811096ba6ab7de7"
+    },
+    {
+      "path": "dynamic-native-irregular-sleeve.json",
+      "bytes": 63581,
+      "sha256": "037e28ad5ce69559c3913f632e8622767e53bd082e357916ccd8e5e98d9e187e"
+    },
+    {
+      "path": "dynamic-native-rotated-8k.json",
+      "bytes": 62245,
+      "sha256": "9e0ecebcea946e5d4aebd3058213d1d17f908cc8ca48919add04ea323a5550f0"
+    },
+    {
+      "path": "dynamic-native-shear-32k.json",
+      "bytes": 56298,
+      "sha256": "c2a8ab7950d06dee1c8d9b4d384ca9e6fcbf1aae44f56998d8ee5779e69bf05a"
+    },
+    {
+      "path": "dynamic-native-shear-8k.json",
+      "bytes": 62223,
+      "sha256": "88cd17bec28100dcaa4c1bc8070c41a24f57d34ff940c507e60b1c553c30bb87"
+    },
+    {
+      "path": "dynamic-native-twist-8k.json",
+      "bytes": 62696,
+      "sha256": "06261f7c6fe43ac494f39f43ebce661edc5b4b6a8609855fa371908a0287e416"
+    },
+    {
+      "path": "dynamic-native-unstructured-fold.json",
+      "bytes": 62882,
+      "sha256": "b9b09d1a444826dd97993271cbae6bb583313aac474076e8c9c61ce430136719"
+    },
+    {
+      "path": "dynamic-quick.json",
+      "bytes": 691629,
+      "sha256": "b2d70a22decd3e954799282c529338f6ef0c8862c4b8d9497607d6a6cc359b04"
+    },
+    {
+      "path": "simulation.json",
+      "bytes": 2107,
+      "sha256": "f91989654e5009883ac8e65ed5a6d6cf34026463c34fc5dc865972eeb10fb7a6"
+    },
+    {
+      "path": "simulation.png",
+      "bytes": 118297,
+      "sha256": "c26362f8ff7e1e2aad49a8949491a2dfbe356c9c6a5d9630679b21ac71027196"
+    },
+    {
+      "path": "summary.json",
+      "bytes": 22582,
+      "sha256": "04607650d4965f1fc792646c1d8f0fa5eb2e7b2839f9112ae6443fe88727129a"
+    },
+    {
+      "path": "validation.json",
+      "bytes": 96804,
+      "sha256": "0986b7edfe63bc645b96dad381fbd71432c412c6f19840ccef270fcd5db8bd58"
+    }
+  ]
+}

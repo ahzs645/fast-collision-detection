@@ -1,0 +1,62 @@
+{
+  "suite": "gpu-resident-simulation-v1",
+  "generatedAt": "2026-12-09T09:45:57.800Z",
+  "passed": true,
+  "summary": "4/4 simulation checks passed",
+  "adapter": {
+    "vendor": "google",
+    "architecture": "swiftshader",
+    "device": "",
+    "description": "",
+    "isFallbackAdapter": true
+  },
+  "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/151.0.7922.34 Safari/537.36",
+  "elapsedMs": 1771.6999999999825,
+  "normalAnimationPositionReadbacks": 0,
+  "normalAnimationContactReadbacks": 0,
+  "scope": "Verlet integration, Jacobi distance constraints, and discrete vertex–triangle response against outward-wound static obstacles. No self-collision or EE response; no CCD or penetration-free guarantee.",
+  "uncapturedErrors": [],
+  "cases": [
+    {
+      "name": "gpu-contact-response-on-off",
+      "passed": true,
+      "disabledY": 0.004999999888241291,
+      "enabledY": 0.02499999850988388,
+      "targetSeparation": 0.025,
+      "disabledContacts": 1,
+      "enabledContacts": 1,
+      "note": "The same detected VT contact leaves the particle unchanged when response is disabled and separates it when enabled."
+    },
+    {
+      "name": "gpu-distance-constraint-relaxation",
+      "passed": true,
+      "initialLength": 0.8,
+      "restLength": 0.4,
+      "finalLength": 0.4000000059604645
+    },
+    {
+      "name": "gpu-cloth-motion-pins-and-finite-positions",
+      "passed": true,
+      "steps": 120,
+      "simulationSeconds": 1,
+      "finite": true,
+      "maxPinDrift": 0,
+      "meanDrop": 0.33162698602374596,
+      "meanConstraintStrain": 0.002789503685253035,
+      "maxConstraintStrain": 0.019359267773973565,
+      "vtAttempted": 8,
+      "eeAttempted": 14,
+      "vtOverflow": 0,
+      "eeOverflow": 0
+    },
+    {
+      "name": "gpu-reset-restores-positions",
+      "passed": true,
+      "maxPositionError": 0,
+      "stepCount": 0
+    }
+  ],
+  "environment": "Headless Chromium CI; software adapter when SwiftShader is selected. Not a hardware performance benchmark.",
+  "pageErrors": [],
+  "visibleAnimationSteps": 122
+}

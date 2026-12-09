@@ -1,0 +1,855 @@
+{
+  "implementationCommit": "27bb7faf03f611cf58beb06149c2f0906a02e5ae",
+  "environment": "Headless Chromium 151 / SwiftShader software adapter; no physical-GPU performance claim.",
+  "normalWorkflowRun": 48273772356,
+  "nativeWorkflowRun": 48273772577,
+  "cpuTestsPassed": 26,
+  "detectorChecksPassed": 30,
+  "simulationChecksPassed": 4,
+  "quickScenesPassed": 12,
+  "nativeScenesPassed": 12,
+  "nativeExecutedStepsPerMode": 385,
+  "nativeEvaluatedFramesPerMode": 84,
+  "nativePooledSampledRecall": {
+    "baseline": {
+      "vt": {
+        "matched": 65949,
+        "expected": 68019,
+        "recall": 0.9695673267763419
+      },
+      "ee": {
+        "matched": 52576,
+        "expected": 53285,
+        "recall": 0.9866941916111476
+      }
+    },
+    "quality": {
+      "vt": {
+        "matched": 67871,
+        "expected": 68019,
+        "recall": 0.9978241373733809
+      },
+      "ee": {
+        "matched": 53241,
+        "expected": 53285,
+        "recall": 0.9991742516655719
+      }
+    }
+  },
+  "quickPooledSampledRecall": {
+    "baseline": {
+      "vt": {
+        "matched": 42338,
+        "expected": 42465,
+        "recall": 0.9970093017779348
+      },
+      "ee": {
+        "matched": 33134,
+        "expected": 33163,
+        "recall": 0.9991255314657902
+      }
+    },
+    "quality": {
+      "vt": {
+        "matched": 42465,
+        "expected": 42465,
+        "recall": 1.0
+      },
+      "ee": {
+        "matched": 33163,
+        "expected": 33163,
+        "recall": 1.0
+      }
+    }
+  },
+  "nativeCases": [
+    {
+      "id": "shear-8k",
+      "vertices": 8192,
+      "edges": 24066,
+      "executedSteps": 30,
+      "evaluationSteps": [
+        0,
+        1,
+        2,
+        15,
+        20,
+        25,
+        29
+      ],
+      "sampledVertexQueries": 256,
+      "sampledEdgeQueries": 256,
+      "runs": [
+        {
+          "mode": "baseline",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 0.9733727810650887,
+          "minimumEeRecall": 1,
+          "gpuMs": {
+            "samples": 7,
+            "minimum": 964.504506,
+            "median": 1001.711415,
+            "p95": 1328.340657,
+            "maximum": 1328.340657,
+            "mean": 1081.6070274285714
+          },
+          "submissionAndReadbackMs": {
+            "samples": 7,
+            "minimum": 968.8999999999942,
+            "median": 1004.7999999999884,
+            "p95": 1330.8999999999942,
+            "maximum": 1330.8999999999942,
+            "mean": 1086.6857142857168
+          }
+        },
+        {
+          "mode": "quality",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 1,
+          "minimumEeRecall": 1,
+          "gpuMs": {
+            "samples": 7,
+            "minimum": 1846.235082,
+            "median": 1989.05426,
+            "p95": 2593.306429,
+            "maximum": 2593.306429,
+            "mean": 2112.1336115714284
+          },
+          "submissionAndReadbackMs": {
+            "samples": 7,
+            "minimum": 1848.6999999999825,
+            "median": 1994.5,
+            "p95": 2598.0999999999913,
+            "maximum": 2598.0999999999913,
+            "mean": 2115.4857142857113
+          }
+        }
+      ]
+    },
+    {
+      "id": "impact-8k",
+      "vertices": 8192,
+      "edges": 24066,
+      "executedSteps": 30,
+      "evaluationSteps": [
+        0,
+        1,
+        2,
+        18,
+        22,
+        26,
+        29
+      ],
+      "sampledVertexQueries": 256,
+      "sampledEdgeQueries": 256,
+      "runs": [
+        {
+          "mode": "baseline",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 1,
+          "minimumEeRecall": 1,
+          "gpuMs": {
+            "samples": 7,
+            "minimum": 773.012395,
+            "median": 797.228191,
+            "p95": 946.619061,
+            "maximum": 946.619061,
+            "mean": 827.8850242857144
+          },
+          "submissionAndReadbackMs": {
+            "samples": 7,
+            "minimum": 778.8000000000029,
+            "median": 799.6999999999971,
+            "p95": 948.5999999999985,
+            "maximum": 948.5999999999985,
+            "mean": 832.3714285714284
+          }
+        },
+        {
+          "mode": "quality",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 1,
+          "minimumEeRecall": 1,
+          "gpuMs": {
+            "samples": 7,
+            "minimum": 1551.057878,
+            "median": 1567.952335,
+            "p95": 2258.507447,
+            "maximum": 2258.507447,
+            "mean": 1755.119871
+          },
+          "submissionAndReadbackMs": {
+            "samples": 7,
+            "minimum": 1553.5999999999913,
+            "median": 1569.5,
+            "p95": 2260.800000000003,
+            "maximum": 2260.800000000003,
+            "mean": 1757.5142857142855
+          }
+        }
+      ]
+    },
+    {
+      "id": "fold-8k",
+      "vertices": 8100,
+      "edges": 23941,
+      "executedSteps": 30,
+      "evaluationSteps": [
+        0,
+        1,
+        2,
+        15,
+        20,
+        25,
+        29
+      ],
+      "sampledVertexQueries": 256,
+      "sampledEdgeQueries": 256,
+      "runs": [
+        {
+          "mode": "baseline",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 0.946,
+          "minimumEeRecall": 0.985981308411215,
+          "gpuMs": {
+            "samples": 7,
+            "minimum": 1153.470495,
+            "median": 1199.367237,
+            "p95": 1313.300394,
+            "maximum": 1313.300394,
+            "mean": 1209.8208074285715
+          },
+          "submissionAndReadbackMs": {
+            "samples": 7,
+            "minimum": 1162.3999999999942,
+            "median": 1203,
+            "p95": 1316.8999999999942,
+            "maximum": 1316.8999999999942,
+            "mean": 1215.1857142857043
+          }
+        },
+        {
+          "mode": "quality",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 1,
+          "minimumEeRecall": 1,
+          "gpuMs": {
+            "samples": 7,
+            "minimum": 2133.241538,
+            "median": 2151.422452,
+            "p95": 2647.049671,
+            "maximum": 2647.049671,
+            "mean": 2220.810945428572
+          },
+          "submissionAndReadbackMs": {
+            "samples": 7,
+            "minimum": 2135.7000000000116,
+            "median": 2155.2000000000116,
+            "p95": 2650.100000000006,
+            "maximum": 2650.100000000006,
+            "mean": 2224.128571428583
+          }
+        }
+      ]
+    },
+    {
+      "id": "rotated-8k",
+      "vertices": 8192,
+      "edges": 24066,
+      "executedSteps": 30,
+      "evaluationSteps": [
+        0,
+        1,
+        2,
+        15,
+        20,
+        25,
+        29
+      ],
+      "sampledVertexQueries": 256,
+      "sampledEdgeQueries": 256,
+      "runs": [
+        {
+          "mode": "baseline",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 0.9980276134122288,
+          "minimumEeRecall": 1,
+          "gpuMs": {
+            "samples": 7,
+            "minimum": 1150.428421,
+            "median": 1157.796206,
+            "p95": 1353.454919,
+            "maximum": 1353.454919,
+            "mean": 1203.9697634285715
+          },
+          "submissionAndReadbackMs": {
+            "samples": 7,
+            "minimum": 1152.0999999999913,
+            "median": 1161.2000000000116,
+            "p95": 1404.5,
+            "maximum": 1404.5,
+            "mean": 1213.3714285714273
+          }
+        },
+        {
+          "mode": "quality",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 1,
+          "minimumEeRecall": 1,
+          "gpuMs": {
+            "samples": 7,
+            "minimum": 2271.435766,
+            "median": 2300.887057,
+            "p95": 2646.674693,
+            "maximum": 2646.674693,
+            "mean": 2369.460172857143
+          },
+          "submissionAndReadbackMs": {
+            "samples": 7,
+            "minimum": 2273.5999999999767,
+            "median": 2305.2999999999884,
+            "p95": 2649.0999999999985,
+            "maximum": 2649.0999999999985,
+            "mean": 2372.5571428571398
+          }
+        }
+      ]
+    },
+    {
+      "id": "shear-32k",
+      "vertices": 32768,
+      "edges": 97282,
+      "executedSteps": 25,
+      "evaluationSteps": [
+        0,
+        1,
+        2,
+        15,
+        20,
+        24
+      ],
+      "sampledVertexQueries": 256,
+      "sampledEdgeQueries": 256,
+      "runs": [
+        {
+          "mode": "baseline",
+          "valid": true,
+          "targetMet": false,
+          "minimumVtRecall": 0.91015625,
+          "minimumEeRecall": 0.8868110236220472,
+          "gpuMs": {
+            "samples": 6,
+            "minimum": 6593.852442,
+            "median": 7092.273607,
+            "p95": 8325.476922,
+            "maximum": 8325.476922,
+            "mean": 7086.400429666667
+          },
+          "submissionAndReadbackMs": {
+            "samples": 6,
+            "minimum": 6607.699999999953,
+            "median": 7105.100000000006,
+            "p95": 8345,
+            "maximum": 8345,
+            "mean": 7100.366666666659
+          }
+        },
+        {
+          "mode": "quality",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 1,
+          "minimumEeRecall": 1,
+          "gpuMs": {
+            "samples": 6,
+            "minimum": 12854.816674,
+            "median": 13787.892625,
+            "p95": 14798.399945,
+            "maximum": 14798.399945,
+            "mean": 13645.501669166666
+          },
+          "submissionAndReadbackMs": {
+            "samples": 6,
+            "minimum": 12864.600000000093,
+            "median": 13795.399999999994,
+            "p95": 14810.299999999996,
+            "maximum": 14810.299999999996,
+            "mean": 13655.850000000006
+          }
+        }
+      ]
+    },
+    {
+      "id": "fold-32k",
+      "vertices": 32400,
+      "edges": 96481,
+      "executedSteps": 25,
+      "evaluationSteps": [
+        0,
+        1,
+        2,
+        15,
+        20,
+        24
+      ],
+      "sampledVertexQueries": 256,
+      "sampledEdgeQueries": 256,
+      "runs": [
+        {
+          "mode": "baseline",
+          "valid": true,
+          "targetMet": false,
+          "minimumVtRecall": 0.5576171875,
+          "minimumEeRecall": 0.8452497551420176,
+          "gpuMs": {
+            "samples": 6,
+            "minimum": 3918.421926,
+            "median": 3949.561768,
+            "p95": 4009.371858,
+            "maximum": 4009.371858,
+            "mean": 3955.597968833333
+          },
+          "submissionAndReadbackMs": {
+            "samples": 6,
+            "minimum": 3926.399999999994,
+            "median": 3958.5999999999913,
+            "p95": 4017.300000000003,
+            "maximum": 4017.300000000003,
+            "mean": 3965.6666666666583
+          }
+        },
+        {
+          "mode": "quality",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 0.9072265625,
+          "minimumEeRecall": 0.9921645445641528,
+          "gpuMs": {
+            "samples": 6,
+            "minimum": 7635.881601,
+            "median": 7695.416397,
+            "p95": 8100.00909,
+            "maximum": 8100.00909,
+            "mean": 7809.810331333333
+          },
+          "submissionAndReadbackMs": {
+            "samples": 6,
+            "minimum": 7646.399999999994,
+            "median": 7705.399999999994,
+            "p95": 8109.700000000004,
+            "maximum": 8109.700000000004,
+            "mean": 7818.750000000007
+          }
+        }
+      ]
+    },
+    {
+      "id": "twist-8k",
+      "vertices": 8100,
+      "edges": 23941,
+      "executedSteps": 30,
+      "evaluationSteps": [
+        0,
+        1,
+        2,
+        18,
+        22,
+        26,
+        29
+      ],
+      "sampledVertexQueries": 256,
+      "sampledEdgeQueries": 256,
+      "runs": [
+        {
+          "mode": "baseline",
+          "valid": true,
+          "targetMet": false,
+          "minimumVtRecall": 0.891,
+          "minimumEeRecall": 0.9988826815642458,
+          "gpuMs": {
+            "samples": 7,
+            "minimum": 587.169418,
+            "median": 632.942024,
+            "p95": 787.774494,
+            "maximum": 787.774494,
+            "mean": 658.122401
+          },
+          "submissionAndReadbackMs": {
+            "samples": 7,
+            "minimum": 599,
+            "median": 634.8000000000029,
+            "p95": 790.3000000000029,
+            "maximum": 790.3000000000029,
+            "mean": 662.614285714284
+          }
+        },
+        {
+          "mode": "quality",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 1,
+          "minimumEeRecall": 0.9988826815642458,
+          "gpuMs": {
+            "samples": 7,
+            "minimum": 1500.504088,
+            "median": 1534.668997,
+            "p95": 1972.833463,
+            "maximum": 1972.833463,
+            "mean": 1645.1142934285713
+          },
+          "submissionAndReadbackMs": {
+            "samples": 7,
+            "minimum": 1502.9000000000087,
+            "median": 1535.9000000000087,
+            "p95": 1975.699999999997,
+            "maximum": 1975.699999999997,
+            "mean": 1647.4571428571467
+          }
+        }
+      ]
+    },
+    {
+      "id": "flick-8k",
+      "vertices": 8192,
+      "edges": 24066,
+      "executedSteps": 65,
+      "evaluationSteps": [
+        0,
+        1,
+        2,
+        15,
+        20,
+        25,
+        29,
+        32,
+        64
+      ],
+      "sampledVertexQueries": 256,
+      "sampledEdgeQueries": 256,
+      "runs": [
+        {
+          "mode": "baseline",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 0.9451327433628318,
+          "minimumEeRecall": 1,
+          "gpuMs": {
+            "samples": 9,
+            "minimum": 780.974511,
+            "median": 844.311024,
+            "p95": 1225.336669,
+            "maximum": 1225.336669,
+            "mean": 909.3352774444445
+          },
+          "submissionAndReadbackMs": {
+            "samples": 9,
+            "minimum": 782.8000000000029,
+            "median": 846.3000000000029,
+            "p95": 1240.5,
+            "maximum": 1240.5,
+            "mean": 913.08888888889
+          }
+        },
+        {
+          "mode": "quality",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 1,
+          "minimumEeRecall": 1,
+          "gpuMs": {
+            "samples": 9,
+            "minimum": 1503.264821,
+            "median": 1630.192854,
+            "p95": 2482.074831,
+            "maximum": 2482.074831,
+            "mean": 1774.2158518888891
+          },
+          "submissionAndReadbackMs": {
+            "samples": 9,
+            "minimum": 1507.199999999997,
+            "median": 1632.0999999999913,
+            "p95": 2484.699999999997,
+            "maximum": 2484.699999999997,
+            "mean": 1776.9444444444428
+          }
+        }
+      ]
+    },
+    {
+      "id": "coarse-crossing",
+      "vertices": 1152,
+      "edges": 3266,
+      "executedSteps": 30,
+      "evaluationSteps": [
+        0,
+        1,
+        2,
+        15,
+        20,
+        25,
+        29
+      ],
+      "sampledVertexQueries": 256,
+      "sampledEdgeQueries": 256,
+      "runs": [
+        {
+          "mode": "baseline",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 0.9646182495344506,
+          "minimumEeRecall": 1,
+          "gpuMs": {
+            "samples": 7,
+            "minimum": 111.947178,
+            "median": 124.424136,
+            "p95": 129.824571,
+            "maximum": 129.824571,
+            "mean": 123.06158557142858
+          },
+          "submissionAndReadbackMs": {
+            "samples": 7,
+            "minimum": 113,
+            "median": 127.09999999999854,
+            "p95": 131.5,
+            "maximum": 131.5,
+            "mean": 125.55714285714203
+          }
+        },
+        {
+          "mode": "quality",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 1,
+          "minimumEeRecall": 1,
+          "gpuMs": {
+            "samples": 7,
+            "minimum": 177.732647,
+            "median": 189.381626,
+            "p95": 200.767918,
+            "maximum": 200.767918,
+            "mean": 190.9801977142857
+          },
+          "submissionAndReadbackMs": {
+            "samples": 7,
+            "minimum": 179.40000000000146,
+            "median": 192.6999999999971,
+            "p95": 202.39999999999418,
+            "maximum": 202.39999999999418,
+            "mean": 192.81428571428737
+          }
+        }
+      ]
+    },
+    {
+      "id": "unstructured-fold",
+      "vertices": 10000,
+      "edges": 29601,
+      "executedSteps": 30,
+      "evaluationSteps": [
+        0,
+        1,
+        2,
+        15,
+        20,
+        25,
+        29
+      ],
+      "sampledVertexQueries": 256,
+      "sampledEdgeQueries": 256,
+      "runs": [
+        {
+          "mode": "baseline",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 0.9223107569721115,
+          "minimumEeRecall": 0.9611872146118722,
+          "gpuMs": {
+            "samples": 7,
+            "minimum": 822.255466,
+            "median": 862.450754,
+            "p95": 1167.500526,
+            "maximum": 1167.500526,
+            "mean": 920.7677561428571
+          },
+          "submissionAndReadbackMs": {
+            "samples": 7,
+            "minimum": 829,
+            "median": 864.6000000000058,
+            "p95": 1169.800000000003,
+            "maximum": 1169.800000000003,
+            "mean": 923.8142857142874
+          }
+        },
+        {
+          "mode": "quality",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 1,
+          "minimumEeRecall": 0.9965753424657534,
+          "gpuMs": {
+            "samples": 7,
+            "minimum": 1800.792052,
+            "median": 1852.903136,
+            "p95": 2490.832233,
+            "maximum": 2490.832233,
+            "mean": 1972.1299435714286
+          },
+          "submissionAndReadbackMs": {
+            "samples": 7,
+            "minimum": 1803.2000000000116,
+            "median": 1860.300000000003,
+            "p95": 2493.7999999999956,
+            "maximum": 2493.7999999999956,
+            "mean": 1999.2000000000012
+          }
+        }
+      ]
+    },
+    {
+      "id": "irregular-sleeve",
+      "vertices": 12000,
+      "edges": 35760,
+      "executedSteps": 30,
+      "evaluationSteps": [
+        0,
+        1,
+        2,
+        15,
+        20,
+        25,
+        29
+      ],
+      "sampledVertexQueries": 256,
+      "sampledEdgeQueries": 256,
+      "runs": [
+        {
+          "mode": "baseline",
+          "valid": true,
+          "targetMet": false,
+          "minimumVtRecall": 0.73828125,
+          "minimumEeRecall": 0.834051724137931,
+          "gpuMs": {
+            "samples": 7,
+            "minimum": 2095.922276,
+            "median": 2150.281112,
+            "p95": 2177.921756,
+            "maximum": 2177.921756,
+            "mean": 2141.5988618571428
+          },
+          "submissionAndReadbackMs": {
+            "samples": 7,
+            "minimum": 2098.9000000000233,
+            "median": 2154,
+            "p95": 2187.4000000000087,
+            "maximum": 2187.4000000000087,
+            "mean": 2145.828571428576
+          }
+        },
+        {
+          "mode": "quality",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 0.984375,
+          "minimumEeRecall": 0.9806034482758621,
+          "gpuMs": {
+            "samples": 7,
+            "minimum": 4807.6145,
+            "median": 5021.137567,
+            "p95": 5845.762719,
+            "maximum": 5845.762719,
+            "mean": 5136.932489428573
+          },
+          "submissionAndReadbackMs": {
+            "samples": 7,
+            "minimum": 4814.599999999977,
+            "median": 5025.899999999965,
+            "p95": 5849.700000000012,
+            "maximum": 5849.700000000012,
+            "mean": 5141.185714285709
+          }
+        }
+      ]
+    },
+    {
+      "id": "coarse-on-fine",
+      "vertices": 8884,
+      "edges": 26182,
+      "executedSteps": 30,
+      "evaluationSteps": [
+        0,
+        1,
+        2,
+        15,
+        20,
+        25,
+        29
+      ],
+      "sampledVertexQueries": 256,
+      "sampledEdgeQueries": 256,
+      "runs": [
+        {
+          "mode": "baseline",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 0.9531615925058547,
+          "minimumEeRecall": 0.9425675675675675,
+          "gpuMs": {
+            "samples": 7,
+            "minimum": 1765.643426,
+            "median": 1783.449722,
+            "p95": 2123.201937,
+            "maximum": 2123.201937,
+            "mean": 1845.314594
+          },
+          "submissionAndReadbackMs": {
+            "samples": 7,
+            "minimum": 1767.9000000000233,
+            "median": 1789.0999999999767,
+            "p95": 2128.5,
+            "maximum": 2128.5,
+            "mean": 1849.3714285714418
+          }
+        },
+        {
+          "mode": "quality",
+          "valid": true,
+          "targetMet": true,
+          "minimumVtRecall": 0.9976580796252927,
+          "minimumEeRecall": 0.9966216216216216,
+          "gpuMs": {
+            "samples": 7,
+            "minimum": 2962.165151,
+            "median": 3011.104679,
+            "p95": 3651.42507,
+            "maximum": 3651.42507,
+            "mean": 3102.395401
+          },
+          "submissionAndReadbackMs": {
+            "samples": 7,
+            "minimum": 2965.9000000000233,
+            "median": 3016.79999999993,
+            "p95": 3654.4000000000233,
+            "maximum": 3654.4000000000233,
+            "mean": 3106.2285714285513
+          }
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Geometry and recall checked for recorded sampled query IDs; structural validity checked globally.",
+    "Nearest-four, tie-aware recall; not complete all-within-radius contact recovery.",
+    "Repeated frames and fixed samples do not imply independent statistical observations.",
+    "Native scoring credits a different temporal window; native and browser percentages are not directly comparable.",
+    "Physical-GPU execution of this improved release remains unverified.",
+    "Simulation responds only to static-obstacle VT contacts; no EE/self-response, CCD, or penetration guarantee."
+  ]
+}
