@@ -4,6 +4,10 @@ A dependency-free browser experiment based on FastCollision's ST-kNN design. It 
 
 **Status:** experimental. This is an adaptation, not numerical or performance parity with the native Metal/CUDA implementation. The animation uses prescribed motion and displays detected contacts; it does not apply collision response.
 
+**[Open the live demo](https://projects.ahmadjalil.com/fast-collision-detection/webgpu/)** · **[Read the measured results](results/README.md)**
+
+The initial version passed all 13 GPU validation cases in Chrome on an Apple Metal adapter and in Chromium/SwiftShader. The independent CPU suite also passed 13 tests. The result report includes the missed contacts and the distinction between nearest-four recall and all contacts within the radius.
+
 Fork base: `970566411c6a435bb3719e8490dbc93eb35493de` (2026-12-09). Initial source audit: `7be53d23b22d00a2e4518c927c4e25bbc864f1ae`. Original source and license: [LuckyIYI/fast-collision-detection](https://github.com/LuckyIYI/fast-collision-detection), MIT. The upstream native benchmark remains separate from this experiment.
 
 ## Try locally

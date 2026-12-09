@@ -5,7 +5,7 @@ import { runValidation } from '../test/validation.js';
 
 const el = (id) => document.getElementById(id);
 const names = { 'parallel-layers':'Sliding layers', 'folding-sheet':'Folded sheet', 'crossing-edges':'Crossing edges', irregular:'Irregular mesh', translated:'Translated layers', degenerate:'Degenerate geometry', empty:'Empty mesh' };
-const state = { device:null, renderer:null, detector:null, scene:null, step:0, playing:!matchMedia('(prefers-reduced-motion: reduce)').matches, busy:false, validating:false, generation:0, positions:null, results:null, lost:false };
+const state = { device:null, adapterInfo:{}, renderer:null, detector:null, scene:null, step:0, playing:!matchMedia('(prefers-reduced-motion: reduce)').matches, busy:false, validating:false, generation:0, positions:null, results:null, lost:false };
 let animationId=0;
 
 function error(message) {
@@ -83,7 +83,7 @@ async function validate() {
   el('validation-status').dataset.state='pending';el('validation-status').textContent='Validation is running. Animation is paused.';
   el('validation-progress').replaceChildren();
   try {
-    const report=await runValidation(state.device,{onCase(result){
+    const report=await runValidation(state.device,{adapterInfo:state.adapterInfo,onCase(result){
       const row=document.createElement('div');
       const label=result.name||result.scene||result.id||'Validation case';
       const passed=result.passed??result.pass??result.valid;
@@ -130,6 +130,7 @@ async function init() {
   if(!adapter){error('The browser could not provide a WebGPU adapter. The device or driver may not support WebGPU.');el('device-label').textContent='No WebGPU adapter';return;}
   state.device=await adapter.requestDevice();
   const info=adapter.info||{};
+  state.adapterInfo={vendor:info.vendor,architecture:info.architecture,device:info.device,description:info.description,isFallbackAdapter:info.isFallbackAdapter};
   const hardware=[info.vendor,info.architecture].filter(Boolean).join(' · ');
   el('device-label').textContent='WebGPU ready'+(hardware?' · '+hardware:'');
   el('device-status').dataset.state='pass';
